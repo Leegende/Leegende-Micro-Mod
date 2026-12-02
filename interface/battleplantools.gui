@@ -105,27 +105,27 @@ guiTypes = {
 				name = "btn_order_draw_naval_inv"
 				position = {x=124 y=33}
 				spriteType = "GFX_BPT_order_draw_naval_inv_btn"
+				shortcut = "n"
 				clicksound = click_battleplan
 				oversound = ui_menu_over
-				shortcut = "d"
 			}
 
 			buttonType = {
 				name = "btn_order_draw_naval_inv_with_harbor"
 				position = {x=158 y=33}
 				spriteType = "GFX_BPT_order_draw_naval_inv_with_harbor_btn"
+				shortcut = "shift+n"
 				clicksound = click_battleplan
 				oversound = ui_menu_over
-				shortcut = "ctrl+d"
 			}
 
 			buttonType = {
 				name = "btn_order_draw_paradrop"
 				position = {x=194 y=33}
 				spriteType = "GFX_BPT_order_draw_paradrop_btn"
+				keybind = "battle_planner_airborne_orders_tool"
 				clicksound = click_battleplan
 				oversound = ui_menu_over
-				shortcut = "g"
 			}
 
 			buttonType = {
