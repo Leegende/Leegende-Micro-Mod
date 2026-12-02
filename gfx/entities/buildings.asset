@@ -324,7 +324,7 @@ entity = {
 
 entity = {
 	name = "building_dockyard_1"
-	pdxmesh = "building_dockyard_1"
+	pdxmesh = "empty_mesh"
 	scale = 0.85
 	locator = {
 		name = "damage_locator_01"
@@ -363,7 +363,7 @@ entity = {
 
 entity = {
 	name = "building_dockyard_2"
-	pdxmesh = "building_dockyard_2"
+	pdxmesh = "empty_mesh"
 	scale = 0.85
 	locator = {
 		name = "damage_locator_01"
@@ -402,7 +402,7 @@ entity = {
 
 entity = {
 	name = "building_dockyard_3"
-	pdxmesh = "building_dockyard_3"
+	pdxmesh = "empty_mesh"
 	scale = 0.85
 	locator = {
 		name = "damage_locator_01"
@@ -578,7 +578,7 @@ entity = {
 
 entity = {
 	name = "building_naval_supply_hub"
-	pdxmesh = "building_naval_supply_hub"
+	pdxmesh = "empty_mesh"
 	scale = 1.25
 	locator = {
 		name = "damage_locator_01"
@@ -630,7 +630,7 @@ entity = {
 
 entity = {
 	name = "building_naval_headquarters"
-	pdxmesh = "building_naval_headquarters"
+	pdxmesh = "empty_mesh"
 	scale = 0.85
 	locator = {
 		name = "damage_locator_01"
@@ -1024,7 +1024,7 @@ entity = {
 
 entity = {
 	name = "building_naval_facility"
-	pdxmesh = "building_naval_facility"
+	pdxmesh = "empty_mesh"
 	default_state = "idle"
 	state = {
 		name = "idle"
@@ -1038,7 +1038,7 @@ entity = {
 
 entity = {
 	name = "building_naval_facility_destroyed"
-	pdxmesh = "building_naval_facility_destroyed"
+	pdxmesh = "empty_mesh"
 	default_state = "destroyed"
 	state = {
 		name = "destroyed"
