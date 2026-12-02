@@ -1880,5 +1880,11 @@ spriteTypes = {
 		texturefile = "gfx/texticons/modifiers/air_volunteers_limit_modifier_texticon.dds"
 		legacy_lazy_load = no
 	}
+
+	spriteType = {
+		name = "GFX_torpedo_cooldown_modifier_texticon"
+		texturefile = "gfx/texticons/modifiers/torpedo_cooldown_modifier_texticon.dds"
+		legacy_lazy_load = no
+	}
 	
 }
