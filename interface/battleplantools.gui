@@ -80,6 +80,7 @@ guiTypes = {
 					frame = 2
 					clicksound = click_default
 					oversound = ui_menu_over
+					shortcut = "shift+f"
 				}
 			}
 
@@ -204,6 +205,7 @@ guiTypes = {
 				spriteType = "GFX_BPT_order_assign_units_btn"
 				clicksound = click_battleplan
 				oversound = ui_menu_over
+				shortcut = "shift+a"
 			}
 
 			buttonType = {
@@ -219,7 +221,7 @@ guiTypes = {
 				name = "btn_order_reshape"
 				position = {x=517 y=32}
 				spriteType = "GFX_BPT_order_reshape_btn"
-				#shortcut = "d"
+				shortcut = "alt+z"
 				clicksound = click_battleplan
 				oversound = ui_menu_over
 			}
