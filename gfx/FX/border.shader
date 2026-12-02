@@ -123,11 +123,19 @@ PixelShader =
 			float4 vColor = tex2D( BorderDiffuse, float2( Input.uv.y * BORDER_TILE, Input.uv.x ) );
 			float vPulseFactor = saturate( smoothstep( 0.0f, 1.0f, ( 0.8f - abs( Input.uv.x - 0.5f ) ) ) ) * vSelectionColor.a; 
 			vColor.rgb = saturate( vColor.rgb + vSelectionColor.rgb * saturate( vPulseFactor - vColor.a * 0.35f ) );
-			float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_BORDER, Input.vScreenCoord, ShadowMap );		
+			float4 vShadowFOW = tex2Dproj( ShadowMap, Input.vScreenCoord );
+			float fShadowTerm = ( 1.0f - SHADOW_WEIGHT_BORDER ) + SHADOW_WEIGHT_BORDER * saturate( vShadowFOW.r + ( 1.0f - ShadowFadeFactor ) );
 			vColor.rgb *= fShadowTerm;
 			
-			float3 vFOW = ApplyFOW( vColor.rgb, ShadowMap, Input.vScreenCoord );
-			vColor.rgb = lerp( vFOW, vColor.rgb, BORDER_FOW_REMOVAL_FACTOR );
+			float3 vFOW = ApplyFOWSampled( vColor.rgb, vShadowFOW );
+			if ( BORDER_FOW_REMOVAL_FACTOR > 0.0f )
+			{
+				vColor.rgb = lerp( vFOW, vColor.rgb, BORDER_FOW_REMOVAL_FACTOR );
+			}
+			else
+			{
+				vColor.rgb = vFOW;
+			}
 			
 			return float4( vColor.rgb, max( vColor.a, vPulseFactor - 0.2f ) * vTime_Transparency.y );
 		}

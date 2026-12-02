@@ -259,57 +259,47 @@ PixelShader =
 		
 		float4 main( VS_OUTPUT_WATER Input ) : PDX_COLOR
 		{
-			float waterHeight = MultiSampleTexX( HeightTexture, Input.uv ) / ( 95.6f / 255.0f );
+			float waterHeight = MultiSampleTexX( HeightTexture, Input.uv ) * ( 255.0f / 95.6f );
 			float waterShore = smoothstep( 0.972f, 0.996f, waterHeight );
-		
-			float2 B;
-			float3 M;
+
 			float3 normal;
-			SampleWater( Input.uv, vTime_HalfPixelOffset.x, B, M, normal, LeanTexture1, LeanTexture2 );
-		
+			SampleWaterNormal( Input.uv, vTime_HalfPixelOffset.x, normal, LeanTexture2 );
+
 			float vSpecMap = tex2D( SpecularMap, Input.uv ).a;
 			normal.y += ( 1.0f - vSpecMap );
 			normal.xz *= vSpecMap;
 			normal = normalize( normal );
 
-			float vFlatten = vSpecMap;
-			B *= vFlatten;
-			M *= vFlatten * vFlatten;
-		
-			float3 SunDirWater = CalculateSunDirectionWater( Input.pos );
-			float3 H = normalize( normalize(vCamPos - Input.pos).xzy + -SunDirWater.xzy );
-			float2 HWave = H.xy/H.z - B;
-		
-			float3 sigma = M - float3( B*B, B.x*B.y);
-			float det = sigma.x*sigma.y - sigma.z*sigma.z;
-			float e = HWave.x*HWave.x*sigma.y + HWave.y*HWave.y*sigma.x - 2*HWave.x*HWave.y*sigma.z;
-			float spec = (det <= 0) ? 0.0f : exp( -0.5f*e/det ) / sqrt(det);
-			
+			float3 vGlobeNormal = CalcGlobeNormal( Input.pos.xz );
+			float vNightFactor = DayNightFactor( vGlobeNormal );
+			float3 SunDirWater = CalculateSunDirectionWater( Input.pos, vGlobeNormal );
+
 			float2 refractiveUV = ( Input.screen_pos.xy / Input.screen_pos.w ) * 0.5f + 0.5f;
 			refractiveUV.y = 1.0f - refractiveUV.y;
 			refractiveUV += vTime_HalfPixelOffset.gb;
 			float vRefractionScale = saturate( 5.0f - ( Input.screen_pos.z / Input.screen_pos.w ) * 5.0f );
-		
+
 			float2 vRefractionDistortion = normal.xz * vRefractionScale * 1.80f;
-		
+
 			float3 vEyeDir = normalize( Input.pos - vCamPos.xyz );
 			float3 reflection = reflect( vEyeDir, normal );
 
 			float vSpecularIntensity = 0.000f;
 			float vGlossiness = 0; 
-			
+
 			float3 reflectiveColor = texCUBE( ReflectionCubeMap, reflection ).rgb;
-		
+
 			float3 refrSample = tex2D( WaterRefraction, refractiveUV.xy - vRefractionDistortion ).rgb;//underwater structure
 			float3 refractiveColor = ( dot( refrSample, refrSample ) < 0.0005f ) ? float3( 0.038f, 0.085f, 0.170f ) : refrSample;
 
 			float fresnelBias = 0.5f; // CUBEMAP INTENSITY
 			float fresnel = saturate( dot( -vEyeDir, normal ) ) * 0.5f;
-			fresnel = saturate( fresnelBias + ( 1.0f - fresnelBias ) * pow( 1.0f - fresnel, 10.0) );
+			float fresnelInv = 1.0f - fresnel;
+			float fresnelInv2 = fresnelInv * fresnelInv;
+			float fresnelInv4 = fresnelInv2 * fresnelInv2;
+			fresnel = saturate( fresnelBias + ( 1.0f - fresnelBias ) * ( fresnelInv4 * fresnelInv4 * fresnelInv2 ) );
 			refractiveColor = refractiveColor * ( 1.0f - fresnel ) + reflectiveColor * fresnel;
-			
-			float vIceFade = 0.0f;
-		
+
 			float vBloomAlpha = 0.0f;
 
 			gradient_border_apply( refractiveColor, normal, 
@@ -324,28 +314,26 @@ PixelShader =
 
 			LightingProperties lightingProperties;
 			lightingProperties._WorldSpacePos = Input.pos;
-			lightingProperties._ToCameraDir = normalize(vCamPos - Input.pos);
+			lightingProperties._ToCameraDir = -vEyeDir;
 			lightingProperties._Normal = normal;
 			lightingProperties._Diffuse = refractiveColor;
 			lightingProperties._Glossiness = vGlossiness;
 			lightingProperties._SpecularColor = vec3(vSpecularIntensity);
-			lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(vGlossiness);
-			
-		
-		
+			lightingProperties._NonLinearGlossiness = 1.0f;
+
 			float3 diffuseLight = vec3(0.0);
 			float3 specularLight = vec3(0.0);
 
 			float4 vShadowCoord = Input.vScreenCoord;
 			vShadowCoord.xz = vShadowCoord.xz + vRefractionDistortion * 20.0f;
 			float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_WATER, vShadowCoord, ShadowMap );
-		
-			CalculateSunLight( lightingProperties, fShadowTerm, SunDirWater, diffuseLight, specularLight );
+
+			CalculateSunLightDirCached( lightingProperties, fShadowTerm, SunDirWater, vNightFactor, diffuseLight, specularLight );
 
 			CalculatePointLights( lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
-			float3 vOut = ComposeLight(lightingProperties, diffuseLight, specularLight);
-			vOut = DayNightWithBlend( vOut, CalcGlobeNormal( Input.pos.xz ), lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
-		
+			float3 vOut = ComposeLightCached(lightingProperties, diffuseLight, specularLight, vNightFactor);
+			vOut = DayNightWithBlendCached( vOut, vNightFactor, lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
+
 			return float4( vOut, 1.0f - waterShore );
 		}
 	]]

@@ -273,7 +273,7 @@ PixelShader =
 		float2 vTileRepeat = vUvTerrain * TERRAIN_TILE_FREQ;
 		vTileRepeat.x *= MAP_SIZE_X/MAP_SIZE_Y;
 		float lod = clamp( trunc( mipmapLevel( vTileRepeat ) - 0.5f ), 0.0f, 6.0f );
-		float vMipTexels = pow( 2.0f, ATLAS_TEXEL_POW2_EXPONENT - lod );
+		float vMipTexels = exp2( ATLAS_TEXEL_POW2_EXPONENT - lod );
 		float3 terrain_normal = tex2Dlod( TerrainNormal, sample_terrain( IndexU.w, IndexV.w, vTileRepeat, vMipTexels, lod ) ).rbg - 0.5f;
 		if( vAllSame < 1.0f )
 		{
@@ -283,11 +283,19 @@ PixelShader =
 			terrain_normal += terrain_normalRD + terrain_normalLU + terrain_normalRU;
 			terrain_normal *= 0.25f;
 		}
-		//return normalize( terrain_normal );
 
-		float3 water_normal;
-		SampleWater( vUvTerrain, vTime, water_normal, LeanTexture1, LeanTexture2 );
-		//return water_normal;
+		float3 water_normal = float3( 0.0f, 1.0f, 0.0f );
+	#ifndef PDX_OPENGL
+		float2 vWaterDX = ddx( vUvTerrain );
+		float2 vWaterDY = ddy( vUvTerrain );
+		[branch]
+		if ( vWaterValue > 0.0f )
+		{
+			SampleWaterNormalGrad( vUvTerrain, vTime, vWaterDX, vWaterDY, water_normal, LeanTexture2 );
+		}
+	#else
+		SampleWaterNormal( vUvTerrain, vTime, water_normal, LeanTexture2 );
+	#endif
 
 		// Ignore topology normal when over the water
 		normal = lerp( normal, float3( 0, 1, 0 ), vWaterValue );
@@ -307,9 +315,8 @@ PixelShader =
 	#endif
 	}
 
-	float3 CalculateLighting( float3 prepos, float4 vScreenCoord, float3 vNormal, float4 vColor )
+	float3 CalculateLightingCached( float3 prepos, float4 vScreenCoord, float3 vNormal, float4 vColor, float3 vGlobeNormal, float vNightFactor )
 	{
-		float3 reflectiveColor = vec3(0.0f); // ArrowColor
 		LightingProperties lightingProperties;
 		lightingProperties._WorldSpacePos = prepos;
 		lightingProperties._ToCameraDir = normalize(vCamPos - prepos);
@@ -317,14 +324,24 @@ PixelShader =
 		lightingProperties._Diffuse = vColor.rgb;
 		lightingProperties._Glossiness = 0.05f;
 		lightingProperties._SpecularColor = vec3(vColor.a);
+	#ifdef PDX_IMPROVED_BLINN_PHONG
 		lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(vColor.a);
+	#else
+		lightingProperties._NonLinearGlossiness = 1.0f;
+	#endif
 		float3 diffuseLight = vec3(0.0);
 		float3 specularLight = vec3(0.0);
 		float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_TERRAIN, vScreenCoord, ShadowMap );
-		CalculateSunLight( lightingProperties, fShadowTerm, diffuseLight, specularLight );
+		CalculateSunLightCached( lightingProperties, fShadowTerm, vGlobeNormal, vNightFactor, diffuseLight, specularLight );
 		CalculatePointLights( lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
-		diffuseLight += reflectiveColor * lightingProperties._Glossiness;
-		return ComposeLight(lightingProperties, diffuseLight, specularLight);
+		return ComposeLightCached(lightingProperties, diffuseLight, specularLight, vNightFactor);
+	}
+
+	float3 CalculateLighting( float3 prepos, float4 vScreenCoord, float3 vNormal, float4 vColor )
+	{
+		float3 vGlobeNormal = CalcGlobeNormal( prepos.xz );
+		float vNightFactor = DayNightFactor( vGlobeNormal );
+		return CalculateLightingCached( prepos, vScreenCoord, vNormal, vColor, vGlobeNormal, vNightFactor );
 	}
 
 	float FxMask( in float2 vUV, in float vIsHead )
@@ -378,6 +395,8 @@ PixelShader =
 			float4 vPattern = tex2D( TexPattern, vUV );
 
 			float4 vArrowColor = lerp( ArrowColor, ArrowSecondaryColor, vTextureVariant );
+			float3 vGlobeNormal = CalcGlobeNormal( Input.prepos.xz );
+			float vNightFactor = DayNightFactor( vGlobeNormal );
 		#if 1
 			vArrowColor.rgb = RGBtoHSV(vArrowColor.rgb);
 			vArrowColor.r = mod( vArrowColor.r, 6.0 ); //H
@@ -386,15 +405,14 @@ PixelShader =
 			vArrowColor.rgb = HSVtoRGBPost(vArrowColor.rgb);
 
 			float4 vColor = saturate( vPattern * vArrowColor );
-			float3 vColor2 = CalculateLighting( Input.prepos, Input.vScreenCoord, vNormal, vColor );
+			float3 vColor2 = CalculateLightingCached( Input.prepos, Input.vScreenCoord, vNormal, vColor, vGlobeNormal, vNightFactor );
 			vColor.rgb = lerp(vColor.rgb, vColor2, 0.5);
 		#else
 			float4 vColor = saturate( vPattern * vArrowColor );
-			vColor.rgb = CalculateLighting( Input.prepos, Input.vScreenCoord, vNormal, vColor );
+			vColor.rgb = CalculateLightingCached( Input.prepos, Input.vScreenCoord, vNormal, vColor, vGlobeNormal, vNightFactor );
 		#endif
 
-			vColor.rgb = ApplyDistanceFog( vColor.rgb, Input.prepos );
-			vColor.rgb = DayNightWithBlend( vColor.rgb, CalcGlobeNormal( Input.prepos.xz ), 0.2f );
+			vColor.rgb = DayNightWithBlendCached( vColor.rgb, vNightFactor, 0.2f );
 			return float4( vColor.rgb, vColor.a * vMaskValue );
 		}
 		
@@ -439,6 +457,8 @@ PixelShader =
 			float4 vPattern = tex2D( TexPattern, vUV );
 
 			float4 vArrowColor = lerp( ArrowColor, ArrowSecondaryColor, vTextureVariant );
+			float3 vGlobeNormal = CalcGlobeNormal( Input.prepos.xz );
+			float vNightFactor = DayNightFactor( vGlobeNormal );
 			#if 1
 				vArrowColor.rgb = RGBtoHSV(vArrowColor.rgb);
 				vArrowColor.r = mod( vArrowColor.r, 6.0 ); //H
@@ -447,16 +467,15 @@ PixelShader =
 				vArrowColor.rgb = HSVtoRGBPost(vArrowColor.rgb);
 
 				float4 vColor = saturate( vPattern * vArrowColor );
-				float3 vColor2 = CalculateLighting( Input.prepos, Input.vScreenCoord, vNormal, vColor );
+				float3 vColor2 = CalculateLightingCached( Input.prepos, Input.vScreenCoord, vNormal, vColor, vGlobeNormal, vNightFactor );
 				vColor.rgb = lerp(vColor.rgb, vColor2, 0.5);
 			#else
 				float4 vColor = saturate( vPattern * vArrowColor );
-				vColor.rgb = CalculateLighting( Input.prepos, Input.vScreenCoord, vNormal, vColor );
+				vColor.rgb = CalculateLightingCached( Input.prepos, Input.vScreenCoord, vNormal, vColor, vGlobeNormal, vNightFactor );
 			#endif
 
 			vColor.rgb *= GetShadowScaled( vShadowFactor * SHADOW_WEIGHT_TERRAIN, Input.vScreenCoord, ShadowMap );
-			vColor.rgb = ApplyDistanceFog( vColor.rgb, Input.prepos );
-			vColor.rgb = DayNightWithBlend( vColor.rgb, CalcGlobeNormal( Input.prepos.xz ), 0.2f );
+			vColor.rgb = DayNightWithBlendCached( vColor.rgb, vNightFactor, 0.2f );
 			#ifdef SEETHROUGH
 				vMaskValue *= SeethroughOpacity;
 			#endif
@@ -488,7 +507,6 @@ PixelShader =
 			//clip( vColor.a );
 		
 			vColor.rgb = CalculateLighting( Input.prepos, Input.vScreenCoord, vNormal, vColor );
-			vColor.rgb = ApplyDistanceFog( vColor.rgb, Input.prepos );
 			//vColor.rgb = DayNight( vColor.rgb, CalcGlobeNormal( Input.prepos.xz ) );
 			return vColor;
 		}

@@ -310,6 +310,12 @@ PixelShader =
 		float3 ApplySnowTree( float3 vColor, float3 vPos, inout float3 vNormal, float4 vFoWColor, out float vSnowAlpha )
 		{
 			float vIsSnow = GetSnow( vFoWColor );
+			if ( vIsSnow <= 0.0f )
+			{
+				vNormal = normalize( vNormal );
+				vSnowAlpha = 0.0f;
+				return vColor;
+			}
 			float vSnowAmount = saturate( vIsSnow * 1.75f );
 			float vNormalUp = saturate( vNormal.y );
 			float vCoverage = saturate( vSnowAmount * ( vNormalUp * 0.75f + 0.25f ) );
@@ -355,41 +361,53 @@ PixelShader =
 			float vRoughness 	= lerp( TREE_ROUGHNESS, 0.6f, vSnowAlpha );
 			float3 vPos = In.vPos.xyz;
 		
+			float3 vToCamDir = normalize(vCamPos - vPos);
 			LightingProperties lightingProperties;
 			lightingProperties._WorldSpacePos = vPos;
-			lightingProperties._ToCameraDir = normalize(vCamPos - vPos);
+			lightingProperties._ToCameraDir = vToCamDir;
 			lightingProperties._Normal = vNormal;
 			lightingProperties._Diffuse = vColor;
 			lightingProperties._Glossiness = vRoughness;
 			lightingProperties._SpecularColor = vec3(vSpecular);
+		#ifdef PDX_IMPROVED_BLINN_PHONG
 			lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(vSpecular);
+		#else
+			lightingProperties._NonLinearGlossiness = 1.0f;
+		#endif
 			float3 diffuseLight = vec3(0.0);
 			float3 specularLight = vec3(0.0);
-		
-			float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_TREE, In.vScreenCoord, ShadowMap );	
-			CalculateSunLight(lightingProperties, fShadowTerm, diffuseLight, specularLight);
+
+			float4 vShadowFOW = tex2Dproj( ShadowMap, In.vScreenCoord );
+			float vShadowValue = saturate( vShadowFOW.r + ( 1.0f - ShadowFadeFactor ) );
+			float fShadowTerm = ( 1.0f - SHADOW_WEIGHT_TREE ) + SHADOW_WEIGHT_TREE * vShadowValue;
+
+			float3 vGlobalNormal = CalcGlobeNormal( vPos.xz );
+			float vNightFactor = DayNightFactor( vGlobalNormal );
+
+			CalculateSunLightCached(lightingProperties, fShadowTerm, vGlobalNormal, vNightFactor, diffuseLight, specularLight);
 
 		#ifndef LOW_END_GFX
 			CalculatePointLights(lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
 
-			float3 vEyeVec = vPos - vCamPos.xyz;
-			float3 vEyeDir = normalize( vEyeVec );
+			float3 vEyeDir = -vToCamDir;
 			float4 reflection = float4( reflect( vEyeDir, vNormal ), 3 - vRoughness * 3 );
 			float3 reflectiveColor = texCUBEbias( EnvironmentMap, reflection ).rgb;
-		
+
 			diffuseLight += reflectiveColor * vSpecular;
 		#endif
-			
-			vColor = ComposeLightSnow(lightingProperties, diffuseLight, specularLight, vSnowAlpha );
 
-			float3 vGlobalNormal = CalcGlobeNormal( vPos.xz );
-		
-			float3 vFOWColor = ApplyFOW( vColor, ShadowMap, In.vScreenCoord );
-			vColor = lerp( vFOWColor, vColor, BORDER_FOW_REMOVAL_FACTOR * ( 1 - vBloomAlpha ) );
-		#ifndef LOW_END_GFX
-			vColor = ApplyDistanceFog( vColor, vPos );
-		#endif
-			vColor.rgb = DayNight( vColor.rgb, vGlobalNormal );
+			vColor = ComposeLightSnowCached(lightingProperties, diffuseLight, specularLight, vSnowAlpha, vNightFactor );
+
+			float3 vFOWColor = ApplyFOWSampled( vColor, vShadowFOW );
+			if ( BORDER_FOW_REMOVAL_FACTOR > 0.0f )
+			{
+				vColor = lerp( vFOWColor, vColor, BORDER_FOW_REMOVAL_FACTOR * ( 1 - vBloomAlpha ) );
+			}
+			else
+			{
+				vColor = vFOWColor;
+			}
+			vColor.rgb = DayNightCached( vColor.rgb, vNightFactor );
 
 			DebugReturn(vColor, lightingProperties, fShadowTerm);
 			return float4( vColor, vTreeFade );

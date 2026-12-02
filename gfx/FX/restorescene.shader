@@ -100,8 +100,8 @@ PixelShader =
 			float xOffset1 = zFloor / CubeSize;
 			float xOffset2 = min(CubeSize - 1.0, zFloor + 1.0) / CubeSize;
 			
-			float3 color1 = tex2D( ColorCube, float2(x + xOffset1, y) ).rgb;
-			float3 color2 = tex2D( ColorCube, float2(x + xOffset2, y) ).rgb;
+			float3 color1 = tex2Dlod0( ColorCube, float2(x + xOffset1, y) ).rgb;
+			float3 color2 = tex2Dlod0( ColorCube, float2(x + xOffset2, y) ).rgb;
 			
 			float3 color = lerp(color1, color2, scale * aColor.b * CubeSize - zFloor );
 				
@@ -168,6 +168,7 @@ PixelShader =
 		//#define REINHARD_MODIFIED
 		//#define FILMIC
 		#define UNCHARTED
+		static const float UNCHARTED_INV_WHITE = 1.0f / (((11.2f*(0.22f*11.2f+0.03f)+0.002f)/(11.2f*(0.22f*11.2f+0.30f)+0.06f))-0.01f/0.30f);
 		float3 ToneMap(float3 inColor)
 		{
 		#ifdef REINHARD
@@ -193,11 +194,9 @@ PixelShader =
 		
 		#ifdef UNCHARTED	
 			float ExposureBias = 1.0f;
-			float W = 11.2;
 			
 			float3 curr = Uncharted2Tonemap(ExposureBias * inColor);
-			float3 whiteScale = 1.0 / Uncharted2Tonemap(vec3(W));
-			float3 color = curr * whiteScale;
+			float3 color = curr * UNCHARTED_INV_WHITE;
 			color = pow(color, vec3(1.0 / 2.2));
 			return color;
 		#endif

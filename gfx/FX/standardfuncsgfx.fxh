@@ -161,10 +161,9 @@ PixelShader =
 		float3 vColorGamma = ToGamma(vColor);
 		float3 vOverlayGamma = ToGamma(vOverlay);
 
-		float3 res;
-		res.r = vOverlayGamma.r < .5 ? (2 * vOverlayGamma.r * vColorGamma.r) : (1 - 2 * (1 - vOverlayGamma.r) * (1 - vColorGamma.r));
-		res.g = vOverlayGamma.g < .5 ? (2 * vOverlayGamma.g * vColorGamma.g) : (1 - 2 * (1 - vOverlayGamma.g) * (1 - vColorGamma.g));
-		res.b = vOverlayGamma.b < .5 ? (2 * vOverlayGamma.b * vColorGamma.b) : (1 - 2 * (1 - vOverlayGamma.b) * (1 - vColorGamma.b));
+		float3 vLow = 2.0f * vOverlayGamma * vColorGamma;
+		float3 vHigh = 1.0f - 2.0f * (1.0f - vOverlayGamma) * (1.0f - vColorGamma);
+		float3 res = lerp( vLow, vHigh, step( vec3(0.5f), vOverlayGamma ) );
 		res = ToLinear(res);
 		return lerp( vColor, res, vOverlayPercent );
 	}
@@ -263,7 +262,7 @@ PixelShader =
 
 	float3 ApplyDistanceFog( float3 vColor, float3 vPos )
 	{
-		return ApplyDistanceFog( vColor, CalculateDistanceFogFactor(vPos) );
+		return vColor;
 	}
 	
 	float4 GetMudSnowColor( float3 vPos, in sampler2D MudSnowTexture)
@@ -276,7 +275,10 @@ PixelShader =
 						 in sampler2D MudDiffuseGlossSampler, in sampler2D MudNormalSpecSampler )
 	{
 		float vMudCurrent = lerp( vMudSnowColor.r, vMudSnowColor.a, vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.z );
-		vMudCurrent *= 1.0 - saturate( saturate( vNormal.y - MUD_NORMAL_CUTOFF ) * ( ( 1.0 - MUD_NORMAL_CUTOFF ) * 1000.0 ) );
+		if ( MUD_NORMAL_CUTOFF < 1.0f )
+		{
+			vMudCurrent *= 1.0 - saturate( saturate( vNormal.y - MUD_NORMAL_CUTOFF ) * ( ( 1.0 - MUD_NORMAL_CUTOFF ) * 1000.0 ) );
+		}
 		vMudCurrent = saturate( vMudCurrent * MUD_STRENGHTEN );
 		float2 vMudUV = vPos.xz * MUD_TILING;
 	#ifndef PDX_OPENGL
@@ -291,9 +293,10 @@ PixelShader =
 			float4 vMudDiffuseGloss = tex2Dgrad( MudDiffuseGlossSampler, vMudUV, vMudDX, vMudDY );
 			float4 vMudNormalSpec = tex2Dgrad( MudNormalSpecSampler, vMudUV, vMudDX, vMudDY );
 	#else
+		float4 vMudDiffuseGloss = tex2D( MudDiffuseGlossSampler, vMudUV );
+		float4 vMudNormalSpec = tex2D( MudNormalSpecSampler, vMudUV );
+		if( vMudCurrent > 0.0f )
 		{
-			float4 vMudDiffuseGloss = tex2D( MudDiffuseGlossSampler, vMudUV );
-			float4 vMudNormalSpec = tex2D( MudNormalSpecSampler, vMudUV );
 	#endif
 			float3 vMudNormal = normalize( vMudNormalSpec.rbg - 0.5 );
 			vMudNormal = normalize( RotateVectorByVector( vMudNormal, vNormal ) );
@@ -354,20 +357,15 @@ PixelShader =
 					 in sampler2D SnowNoise, inout float vGlossiness, inout float vSnowAlphaOut )
 	{
 		float vIsSnow = GetSnow( vMudSnowColor );
+		// SNOW_TILING and SNOW_NOISE_TILING are both 0.00f in constants.fxh, so
+		// tex2Dlod0 matches tex2D exactly without computing screen-space gradients.
 	#ifndef PDX_OPENGL
-		// Perf: with vIsSnow == 0, vSnow, vFrost, vSnowAlpha and vMinSnow are all exactly 0,
-		// so color, normal and glossiness stay unchanged and the snow alpha becomes 0.
-		// Skip the 2 texture fetches + snow maths on snow-free pixels. Gradients are
-		// computed outside the branch so the mip level matches tex2D.
-		float2 vSnowUV = vPos.xz * SNOW_TILING;
-		float2 vNoiseUV = vPos.xz * SNOW_NOISE_TILING;
-		float2 vSnowDX = ddx( vSnowUV ), vSnowDY = ddy( vSnowUV );
-		float2 vNoiseDX = ddx( vNoiseUV ), vNoiseDY = ddy( vNoiseUV );
 		[branch]
+	#endif
 		if( vIsSnow > 0.0f )
 		{
-			float4 vSnowTexture = tex2Dgrad( SnowTextureSampler, vSnowUV, vSnowDX, vSnowDY );
-			float vNoise = tex2Dgrad( SnowNoise, vNoiseUV, vNoiseDX, vNoiseDY ).a;
+			float4 vSnowTexture = tex2Dlod0( SnowTextureSampler, vPos.xz * SNOW_TILING );
+			float vNoise = tex2Dlod0( SnowNoise, vPos.xz * SNOW_NOISE_TILING ).a;
 			vColor = ApplySnowCore( vColor, vPos, vNormal, vIsSnow, vSnowTexture, vNoise, vGlossiness, vSnowAlphaOut );
 		}
 		else
@@ -375,11 +373,6 @@ PixelShader =
 			vSnowAlphaOut = 0.0f;
 		}
 		return vColor;
-	#else
-		float4 vSnowTexture = tex2D( SnowTextureSampler, vPos.xz * SNOW_TILING );
-		float vNoise = tex2D( SnowNoise, vPos.xz * SNOW_NOISE_TILING ).a;
-		return ApplySnowCore( vColor, vPos, vNormal, vIsSnow, vSnowTexture, vNoise, vGlossiness, vSnowAlphaOut );
-	#endif
 	}
 
 	float3 UnpackNormal( in sampler2D NormalTex, float2 uv )
@@ -451,17 +444,25 @@ PixelShader =
 
 	float3 NightifyColor( float3 vDayColor, float vBlend )
 	{
-
-		float vDesaturation = lerp(0.0f, 0.8f, vBlend * vBlend * vBlend );	
+		float vDesaturation = 0.8f * vBlend * vBlend * vBlend;
 
 		float Grey = dot( vDayColor.rgb, float3( 0.4f, 0.3f, 0.05f ) );
-		float3 vNightColor = saturate(lerp(vec3(Grey), Grey * float3(0.2,0.7,1.2), vec3(0.25f) ));
+		float3 vNightColor = saturate( Grey * float3( 0.8f, 0.925f, 1.05f ) );
 
 		float3 vColor = lerp(vDayColor, vNightColor, vec3(vDesaturation));
 
 	    return vColor * NIGHT_DARKNESS;
 	}
 
+	float3 DayNightWithBlendCached( float3 vDayColor, float vNightFactor, float vBlend )
+	{
+		#ifdef NO_NIGHT
+		return vDayColor;
+		#endif
+
+		// lerp between day and night
+		return lerp( vDayColor, NightifyColor(vDayColor, vBlend), vNightFactor * NIGHT_OPACITY );
+	}
 
 	float3 DayNightWithBlend( float3 vDayColor, float3 vGlobeNormal, float vBlend )
 	{	
@@ -469,10 +470,13 @@ PixelShader =
 		return vDayColor;
 		#endif
 
-		//return vec3( DayNightFactor( vGlobeNormal ) );
-
 	    // lerp between day and night
-		return lerp( vDayColor, NightifyColor(vDayColor, vBlend), DayNightFactor( vGlobeNormal ) * NIGHT_OPACITY );
+		return DayNightWithBlendCached(vDayColor, DayNightFactor( vGlobeNormal ), vBlend);
+	}
+
+	float3 DayNightCached( float3 vDayColor, float vNightFactor )
+	{
+		return DayNightWithBlendCached(vDayColor, vNightFactor, 1.0f);
 	}
 
 	// Darken the color by the night opacity
@@ -572,13 +576,17 @@ PixelShader =
 	// Direct lighting
 	float3 FresnelSchlick(float3 SpecularColor, float3 E, float3 H)
 	{
-		return SpecularColor + (vec3(1.0f) - SpecularColor) * pow(1.0 - saturate(dot(E, H)), 5.0);
+		float x = 1.0 - saturate(dot(E, H));
+		float x2 = x * x;
+		return SpecularColor + (vec3(1.0f) - SpecularColor) * (x2 * x2 * x);
 	}
 
 	// Indirect lighting
 	float3 FresnelGlossy(float3 SpecularColor, float3 E, float3 N, float Smoothness)
 	{
-		return SpecularColor + (max(vec3(Smoothness), SpecularColor) - SpecularColor) * pow(1.0 - saturate(dot(E, N)), 5.0);
+		float x = 1.0 - saturate(dot(E, N));
+		float x2 = x * x;
+		return SpecularColor + (max(vec3(Smoothness), SpecularColor) - SpecularColor) * (x2 * x2 * x);
 	}
 
 	float3 MetalnessToDiffuse(float Metalness, float3 DiffuseValue)
@@ -594,14 +602,17 @@ PixelShader =
 	//------------------------------
 	// Phong -----------------------
 	//------------------------------
-	float3 CalculatePBRSpecularPower( float3 vPos, float3 vNormal, float3 vMaterialSpecularColor, float vSpecularPower, float3 vLightColor, float3 vLightDirIn )
-	{	
-		float3 H = normalize( normalize( vCamPos - vPos ) + -vLightDirIn );
+	float3 CalculatePBRSpecularPowerCached( float3 vToCamDir, float3 vNormal, float3 vMaterialSpecularColor, float vSpecularPower, float3 vLightColor, float3 vLightDirIn )
+	{
+		float3 H = normalize( vToCamDir + -vLightDirIn );
 		float NdotH = saturate( dot( H, vNormal ) );
 		float NdotL = saturate( dot( -vLightDirIn, vNormal ) );
-		float3 vSpecularColor = vLightColor * saturate( pow( NdotH, vSpecularPower ) * SPECULAR_MULTIPLIER ) * vMaterialSpecularColor;
-		vSpecularColor = FresnelSchlick( vMaterialSpecularColor * SPECULAR_MULTIPLIER, -vLightDirIn, H) * ((vSpecularPower + 2) / 8 ) * saturate( pow( NdotH, vSpecularPower ) ) * NdotL * vLightColor;
-		return vSpecularColor;
+		return FresnelSchlick( vMaterialSpecularColor * SPECULAR_MULTIPLIER, -vLightDirIn, H) * ((vSpecularPower + 2) / 8 ) * saturate( pow( NdotH, vSpecularPower ) ) * NdotL * vLightColor;
+	}
+
+	float3 CalculatePBRSpecularPower( float3 vPos, float3 vNormal, float3 vMaterialSpecularColor, float vSpecularPower, float3 vLightColor, float3 vLightDirIn )
+	{
+		return CalculatePBRSpecularPowerCached( normalize( vCamPos - vPos ), vNormal, vMaterialSpecularColor, vSpecularPower, vLightColor, vLightDirIn );
 	}
 
 	float3 CalculateLight( float3 vNormal, float3 vLightDirection, float3 vLightIntensity )
@@ -621,7 +632,7 @@ PixelShader =
 		{
 			lightdir /= lightdist;
 			aDiffuseLightOut += CalculateLight(aProperties._Normal, lightdir, aPointlight._Color * vLightIntensity);
-			aSpecularLightOut += CalculatePBRSpecularPower(aProperties._WorldSpacePos, aProperties._Normal, aProperties._SpecularColor, aProperties._Glossiness, aPointlight._Color * vLightIntensity, lightdir);
+			aSpecularLightOut += CalculatePBRSpecularPowerCached(aProperties._ToCameraDir, aProperties._Normal, aProperties._SpecularColor, aProperties._Glossiness, aPointlight._Color * vLightIntensity, lightdir);
 		}
 	}
 
@@ -670,9 +681,9 @@ PixelShader =
 		}
 	}
 
-	float3 CalculateSunDirection( float3 vWorldPos, float3 SunPos, float3 SecondSunPos, float3 MoonPos, float3 SecondMoonPos )
+	float3 CalculateSunDirection( float3 vWorldPos, float3 vGlobeNormal, float3 SunPos, float3 SecondSunPos, float3 MoonPos, float3 SecondMoonPos )
 	{
-		float vSelected = DayNightFactor( CalcGlobeNormal( vWorldPos.xz ), 0.0f, 0.0001f  );
+		float vSelected = DayNightFactor( vGlobeNormal, 0.0f, 0.0001f );
 		float3 vSourcePos = lerp( SunPos, MoonPos, vSelected );
 		float3 vSecondSourcePos = lerp( SecondSunPos, SecondMoonPos, vSelected );
 
@@ -700,112 +711,131 @@ PixelShader =
 
 		return normalize( vWorldPos - vSourcePos );
 	}
+
+	float3 CalculateSunDirection( float3 vWorldPos, float3 SunPos, float3 SecondSunPos, float3 MoonPos, float3 SecondMoonPos )
+	{
+		return CalculateSunDirection( vWorldPos, CalcGlobeNormal( vWorldPos.xz ), SunPos, SecondSunPos, MoonPos, SecondMoonPos );
+	}
 	
 	float3 CalculateSunDirection( float3 vWorldPos )
 	{
 		return CalculateSunDirection( vWorldPos, vVirtualSunPos.xyz, vSecondVirtualSunPos.xyz, vVirtualMoonPos.xyz, vSecondVirtualMoonPos.xyz );
 	}
 
+	float3 CalculateSunDirectionWater( float3 vWorldPos, float3 vGlobeNormal )
+	{
+		return CalculateSunDirection( vWorldPos, vGlobeNormal, vVirtualSunPos.xwz, vSecondVirtualSunPos.xwz, vVirtualMoonPos.xwz, vSecondVirtualMoonPos.xwz );
+	}
+
 	float3 CalculateSunDirectionWater( float3 vWorldPos )
 	{
-		return CalculateSunDirection( vWorldPos, vVirtualSunPos.xwz, vSecondVirtualSunPos.xwz, vVirtualMoonPos.xwz, vSecondVirtualMoonPos.xwz );
+		return CalculateSunDirectionWater( vWorldPos, CalcGlobeNormal( vWorldPos.xz ) );
 	}
 
 	//-------------------------------
 	// Common lighting functions ----
 	//-------------------------------
-	void CalculateSunLight(LightingProperties aProperties, float aShadowTerm, float3 vLightSourceDirection, out float3 aDiffuseLightOut, out float3 aSpecularLightOut )
+	float3 GetSunIntensityCached( float aShadowTerm, float vNightFactor )
 	{
-		float vDayFactor = 1.0f - DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
-		float vNightFactor = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ), MOON_FEATHER_MIN, MOON_FEATHER_MAX );
+		float vDayFactor = 1.0f - vNightFactor;
+		return ( SunDiffuseIntensity.rgb * SunDiffuseIntensity.a * vDayFactor
+			+ MoonDiffuseIntensity.rgb * MoonDiffuseIntensity.a * vNightFactor ) * aShadowTerm;
+	}
 
-		aShadowTerm = aShadowTerm * saturate( vDayFactor + vNightFactor );
-
-		float3 sunIntensity = 
-			SunDiffuseIntensity.rgb * SunDiffuseIntensity.a * aShadowTerm * vDayFactor
-			+ MoonDiffuseIntensity.rgb * MoonDiffuseIntensity.a * aShadowTerm * vNightFactor;	
-		//sunIntensity += 0.6f * (1.0f - (vDayFactor  * aShadowTerm + vNightFactor));
+	void CalculateSunLightDirCached( LightingProperties aProperties, float aShadowTerm, float3 vLightSourceDirection, float vNightFactor, out float3 aDiffuseLightOut, out float3 aSpecularLightOut )
+	{
+		float3 sunIntensity = GetSunIntensityCached( aShadowTerm, vNightFactor );
 
 	#ifdef PDX_IMPROVED_BLINN_PHONG
 		ImprovedBlinnPhong(sunIntensity, -vLightSourceDirection, aProperties, aDiffuseLightOut, aSpecularLightOut);
 	#else
 		aDiffuseLightOut = CalculateLight(aProperties._Normal, vLightSourceDirection, sunIntensity);
-		aSpecularLightOut = CalculatePBRSpecularPower(aProperties._WorldSpacePos, aProperties._Normal, aProperties._SpecularColor, aProperties._Glossiness, sunIntensity, vLightSourceDirection);
+		aSpecularLightOut = CalculatePBRSpecularPowerCached(aProperties._ToCameraDir, aProperties._Normal, aProperties._SpecularColor, aProperties._Glossiness, sunIntensity, vLightSourceDirection);
 	#endif
 	}
+
+	void CalculateSunLight(LightingProperties aProperties, float aShadowTerm, float3 vLightSourceDirection, out float3 aDiffuseLightOut, out float3 aSpecularLightOut )
+	{
+		float vNightFactor = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
+		CalculateSunLightDirCached( aProperties, aShadowTerm, vLightSourceDirection, vNightFactor, aDiffuseLightOut, aSpecularLightOut );
+	}
+
 	#ifndef PDX_OPENGL
 	static const int numPoints = 4;
 	static const float spacingX = MAP_SIZE_X/numPoints;
 	static const float height  = 270;
 	static const float offsetY = 400;
-	static float3 Points[numPoints] = {
+	static const float3 Points[numPoints] = {
 		float3(MAP_SIZE_X-100, height, 1100+offsetY-200),
 		float3(spacingX, height, 1100-offsetY+100),
 		float3(spacingX*2-100, height, 1100+offsetY-100),
 		float3(spacingX*3+100, height, 1100-offsetY-100)
 	};
-	#endif
-	void CalculateSunLight(LightingProperties aProperties, float aShadowTerm, out float3 aDiffuseLightOut, out float3 aSpecularLightOut )
-	{
-		#ifdef PDX_OPENGL
-		float3 vLightSourceDirection = CalculateSunDirection( aProperties._WorldSpacePos );
-		CalculateSunLight(aProperties, aShadowTerm, vLightSourceDirection, aDiffuseLightOut, aSpecularLightOut );
-		#else
-		float3 vWorldPos = aProperties._WorldSpacePos;
-		
-		//// For DEV on sun positions.
-		// X is from left of map. Z is up/down. Y is sun height.
-		// Internal - Latitude - Height vars respectively
-		// Latitude: ~1000 is equator
-		// X: 0 is in middle ocean between Japan and USA (where Sun2 normally is)
-		//    Max is ~5700 or so.
-		// vVirtualSunPos.xyz ~= float3(2800, 300, 1000)
-		/*
-		const float height = vVirtualSunPos.y;
-		const float spacingX = MAP_SIZE_X/numPoints;
-		float offsetY = vVirtualSunPos.z;
-		float3 Points[numPoints];
-		for(int i=0; i<numPoints; i++){
-			Points[i] = float3(i*spacingX, height, 1100+offsetY);
-			offsetY = -offsetY;
-		}
-		*/
-		
-		// MORE DBG
-		//Points[0] = vVirtualSunPos.xyz; Points[1] = vSecondVirtualSunPos.xyz;
-		
-		// Handles wrapped map
-		for(int k=0; k<numPoints; k++){
-			if ( vWorldPos.x - Points[k].x > MAP_SIZE_X * 0.5 ){
-				Points[k].x += MAP_SIZE_X;
-			} else if ( vWorldPos.x - Points[k].x < -MAP_SIZE_X * 0.5 ){
-				Points[k].x -= MAP_SIZE_X;
-			}
-		}
 
-		float fSun = floor(vWorldPos.x/MAP_SIZE_X * numPoints); 
+	float3 CalculateWrappedSunDirection( float3 vWorldPos )
+	{
+		float fSun = floor(vWorldPos.x/MAP_SIZE_X * numPoints);
 		float fSun2 = (fSun + 1) % numPoints; // Will wrap around
+		float3 p1 = Points[int(fSun)];
+		float3 p2 = Points[int(fSun2)];
+
+		if ( vWorldPos.x - p1.x > MAP_SIZE_X * 0.5 )
+			p1.x += MAP_SIZE_X;
+		else if ( vWorldPos.x - p1.x < -MAP_SIZE_X * 0.5 )
+			p1.x -= MAP_SIZE_X;
+
+		if ( vWorldPos.x - p2.x > MAP_SIZE_X * 0.5 )
+			p2.x += MAP_SIZE_X;
+		else if ( vWorldPos.x - p2.x < -MAP_SIZE_X * 0.5 )
+			p2.x -= MAP_SIZE_X;
+
 		float3 vSourcePos;
-		
 		if(fSun < fSun2){
-			float lerpFactor = length( vWorldPos.x - Points[fSun].x ) / length(Points[fSun].x - Points[fSun2].x);
+			float lerpFactor = length( vWorldPos.x - p1.x ) / length(p1.x - p2.x);
 			lerpFactor = smoothstep(0, 1, lerpFactor);
-			vSourcePos = lerp( Points[fSun], Points[fSun2], lerpFactor );
+			vSourcePos = lerp( p1, p2, lerpFactor );
 		}else{
-			float lerpFactor = length( vWorldPos.x - Points[fSun2].x ) / length(Points[fSun].x - Points[fSun2].x);
+			float lerpFactor = length( vWorldPos.x - p2.x ) / length(p1.x - p2.x);
 			lerpFactor = smoothstep(0, 1, lerpFactor);
-			vSourcePos = lerp( Points[fSun2], Points[fSun], lerpFactor );	 			
+			vSourcePos = lerp( p2, p1, lerpFactor );
 		}
 		vSourcePos.x -= 400;
-		//vSourcePos.y += 100;
+		return normalize(vWorldPos - vSourcePos);
+	}
+	#endif
 
-		CalculateSunLight(aProperties, aShadowTerm, normalize(vWorldPos - vSourcePos), aDiffuseLightOut, aSpecularLightOut );
-		
+	void CalculateSunLightCached( LightingProperties aProperties, float aShadowTerm, float3 vGlobeNormal, float vNightFactor, out float3 aDiffuseLightOut, out float3 aSpecularLightOut )
+	{
+		#ifdef PDX_OPENGL
+		float3 vLightSourceDirection = CalculateSunDirection( aProperties._WorldSpacePos, vGlobeNormal, vVirtualSunPos.xyz, vSecondVirtualSunPos.xyz, vVirtualMoonPos.xyz, vSecondVirtualMoonPos.xyz );
+		CalculateSunLightDirCached(aProperties, aShadowTerm, vLightSourceDirection, vNightFactor, aDiffuseLightOut, aSpecularLightOut );
+		#else
+		float3 vLightSourceDirection = CalculateWrappedSunDirection( aProperties._WorldSpacePos );
+		CalculateSunLightDirCached(aProperties, aShadowTerm, vLightSourceDirection, vNightFactor, aDiffuseLightOut, aSpecularLightOut );
 		aDiffuseLightOut = aDiffuseLightOut*0.8 + 0.18;
-		
-		// NOTE: vSecondVirtualSunPos is overriden for view in Devision Designer
-		aDiffuseLightOut *= 1.3;// vSecondVirtualSunPos.z;
+		aDiffuseLightOut *= 1.3;
 		#endif
+	}
+
+	void CalculateSunLightDiffuseCached( LightingProperties aProperties, float aShadowTerm, float3 vGlobeNormal, float vNightFactor, out float3 aDiffuseLightOut )
+	{
+		float3 sunIntensity = GetSunIntensityCached( aShadowTerm, vNightFactor );
+		#ifdef PDX_OPENGL
+		float3 vLightSourceDirection = CalculateSunDirection( aProperties._WorldSpacePos, vGlobeNormal, vVirtualSunPos.xyz, vSecondVirtualSunPos.xyz, vVirtualMoonPos.xyz, vSecondVirtualMoonPos.xyz );
+		aDiffuseLightOut = CalculateLight(aProperties._Normal, vLightSourceDirection, sunIntensity);
+		#else
+		float3 vLightSourceDirection = CalculateWrappedSunDirection( aProperties._WorldSpacePos );
+		aDiffuseLightOut = CalculateLight(aProperties._Normal, vLightSourceDirection, sunIntensity);
+		aDiffuseLightOut = aDiffuseLightOut*0.8 + 0.18;
+		aDiffuseLightOut *= 1.3;
+		#endif
+	}
+
+	void CalculateSunLight(LightingProperties aProperties, float aShadowTerm, out float3 aDiffuseLightOut, out float3 aSpecularLightOut )
+	{
+		float3 vGlobeNormal = CalcGlobeNormal( aProperties._WorldSpacePos.xz );
+		float vNightFactor = DayNightFactor( vGlobeNormal );
+		CalculateSunLightCached( aProperties, aShadowTerm, vGlobeNormal, vNightFactor, aDiffuseLightOut, aSpecularLightOut );
 	}
 
 	void CalculatePointLight(PointLight aPointlight, LightingProperties aProperties, inout float3 aDiffuseLightOut, inout float3 aSpecularLightOut)
@@ -817,15 +847,31 @@ PixelShader =
 	#endif
 	}
 
-	float3 ComposeLight(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight )
+	void CalculatePointLightDiffuse(PointLight aPointlight, LightingProperties aProperties, inout float3 aDiffuseLightOut)
 	{
-		float vDayNight = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
+		float3 lightdir = aProperties._WorldSpacePos - aPointlight._Position;
+		float lightdist = length(lightdir);
+		float vLightIntensity = saturate((aPointlight._Radius - lightdist) / aPointlight._Falloff);
+		if (vLightIntensity > 0)
+		{
+			lightdir /= lightdist;
+			aDiffuseLightOut += CalculateLight(aProperties._Normal, lightdir, aPointlight._Color * vLightIntensity);
+		}
+	}
 
+	float3 ComposeLightCached(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vDayNight )
+	{
 		float3 vAmbientColor = AmbientLight(aProperties._Normal, vDayNight);
 		float3 diffuse = ((vAmbientColor + aDiffuseLight) * aProperties._Diffuse) * HdrRange;
 		float3 specular = aSpecularLight;
 
 		return diffuse + specular;
+	}
+
+	float3 ComposeLight(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight )
+	{
+		float vDayNight = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
+		return ComposeLightCached(aProperties, aDiffuseLight, aSpecularLight, vDayNight);
 	}
 
 
@@ -835,9 +881,8 @@ PixelShader =
 		return float3(0.2, 0.7, 1) * 0.07 * smoothstep(0.0, 0.1, vSnowFactor );
 	}
 
-	float3 ComposeLightSnow(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vSnowFactor )
+	float3 ComposeLightSnowCached(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vSnowFactor, float vDayNight )
 	{
-		float vDayNight = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
 		float3 vAmbientColor = AmbientLight(aProperties._Normal, vDayNight);
 	#ifdef LOW_END_GFX
 		return (((vAmbientColor + aDiffuseLight) * aProperties._Diffuse) * HdrRange) + aSpecularLight;
@@ -847,10 +892,14 @@ PixelShader =
 	#endif
 	}
 
-	float3 ComposeLightMesh(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vSnowFactor )
+	float3 ComposeLightSnow(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vSnowFactor )
 	{
 		float vDayNight = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
+		return ComposeLightSnowCached(aProperties, aDiffuseLight, aSpecularLight, vSnowFactor, vDayNight);
+	}
 
+	float3 ComposeLightMeshCached(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vSnowFactor, float vDayNight )
+	{
 		float3 DayAmbientColors[6];
 		DayAmbientColors[0] = AmbientPosX;
 		DayAmbientColors[1] = AmbientNegX;
@@ -873,6 +922,12 @@ PixelShader =
 		float3 specular = aSpecularLight;
 
 		return diffuse + specular;
+	}
+
+	float3 ComposeLightMesh(LightingProperties aProperties, float3 aDiffuseLight, float3 aSpecularLight, float vSnowFactor )
+	{
+		float vDayNight = DayNightFactor( CalcGlobeNormal( aProperties._WorldSpacePos.xz ) );
+		return ComposeLightMeshCached(aProperties, aDiffuseLight, aSpecularLight, vSnowFactor, vDayNight);
 	}
 
 
@@ -979,21 +1034,27 @@ PixelShader =
 		return stripeVal;
 	}	
 	
-	float gradient_border_process_channel( out float3 vCh, float3 vInit, float vCamDist, float3 vNormal, float2 uv, in sampler2D gbTex, in sampler2D gbTex2, float vOutlineMult, float vOutlineCutoff, float vStrength )
+	float gradient_border_process_channel_gl( out float3 vCh, float3 vInit, float vCamDist, float3 vNormal, float2 uv, in sampler2D gbTex, in sampler2D gbTex2, float vOutlineMult, float vOutlineCutoff, float vStrength, float vPulse, out float vTransp )
 	{
 		vCh = vInit;
 
-		const float PulseSpeedMult = 3.5f;
 		float2 FX_Alpha = tex2D( gbTex2, uv ).bg;
-		vStrength *= lerp( lerp( 0.45f, 1.0f, 1.0f - FX_Alpha.r ), 1.0f, ( sin( vGlobalTime * PulseSpeedMult ) + 1.0f ) / 2 );
+		vTransp = FX_Alpha.g;
 
-		float vFullWidth = 5.25f / 255.0f;//lerp( 5.25f, 0.01f, FX_Alpha.r ) / 255.f;
-		float vGradientWidth = 0.5f / 255.0f;//lerp( 0.5f, 0.1f, FX_Alpha.r ) / 255.f;
-
-		// Grab multisampled border color
+		// Grab multisampled border color outside branch for GLSL derivative safety
 		float4 vGBDist = gradient_border_multisample_alpha( tex2D( gbTex, uv ), gbTex, uv );
+		if ( FX_Alpha.g <= 0.0f )
+		{
+			return 0.0f;
+		}
+
+		vStrength *= lerp( lerp( 0.45f, 1.0f, 1.0f - FX_Alpha.r ), 1.0f, vPulse );
+
+		float vFullWidth = 5.25f / 255.0f;
+		float vGradientWidth = 0.5f / 255.0f;
+
 		// Darken country colors
-		vGBDist.rgb = pow( vGBDist.rgb, 1.25f ) * 0.76f;
+		vGBDist.rgb = pow( vGBDist.rgb, vec3( 1.25f ) ) * 0.76f;
 
 		float Alpha = vGBDist.a;
 
@@ -1004,27 +1065,33 @@ PixelShader =
 		vOutline *= floor(vColorOpacity);
 		vOutline *= vOutlineMult;
 
-			
 		// Convert "heightmap" to "fill" regarding camera distance (the whole magic in this function)
 		vColorOpacity = gradient_border_distance_to_alpha( vColorOpacity, vCamDist );
 
 		// Now when vOutline > 0 then vColorOpacity = 0, and other way around.
 		// Never both values will be > 0.
-		vColorOpacity *= floor(vOldOutline);
-	
+		float vFloorOldOutline = floor( vOldOutline );
+		vColorOpacity *= vFloorOldOutline;
 
-		float vThick = smoothstep( 0.f, 1.f, Levels( Alpha, vOutlineCutoff - vFullWidth, vOutlineCutoff - vFullWidth + vGradientWidth ) ) ;
-		
-		vThick *= floor(vOldOutline);
+		float vThick = smoothstep( 0.f, 1.f, Levels( Alpha, vOutlineCutoff - vFullWidth, vOutlineCutoff - vFullWidth + vGradientWidth ) );
+		vThick *= vFloorOldOutline;
 
 		float vMaxGradient = max( vColorOpacity, vOutline );
+		float vBlendMask = max( vMaxGradient, vThick );
 
-		vCh = lerp( vCh, vGBDist.rgb, max( vMaxGradient, vThick )* vStrength);
+		vCh = lerp( vCh, vGBDist.rgb, vBlendMask * vStrength );
 
 		// Make the outline edge darker (only for outlines, not over water)
-		vCh = lerp( vCh, vCh * .5, vThick * saturate( vOutlineMult ) );
+		vCh *= 1.0f - 0.5f * vThick * saturate( vOutlineMult );
 
-		return max( vMaxGradient, vThick ) * FX_Alpha.g;
+		return vBlendMask * FX_Alpha.g;
+	}
+
+	float gradient_border_process_channel( out float3 vCh, float3 vInit, float vCamDist, float3 vNormal, float2 uv, in sampler2D gbTex, in sampler2D gbTex2, float vOutlineMult, float vOutlineCutoff, float vStrength )
+	{
+		float vTransp;
+		float vPulse = ( sin( vGlobalTime * 3.5f ) + 1.0f ) * 0.5f;
+		return gradient_border_process_channel_gl( vCh, vInit, vCamDist, vNormal, uv, gbTex, gbTex2, vOutlineMult, vOutlineCutoff, vStrength, vPulse, vTransp );
 	}
 
 #ifndef PDX_OPENGL
@@ -1047,23 +1114,21 @@ PixelShader =
 		vResult += tex2Dgrad( TexCh, vUV + float2(  vOffsetX, -vOffsetY ), vDX, vDY );
 		vResult += tex2Dgrad( TexCh, vUV + float2(  vOffsetX,  vOffsetY ), vDX, vDY );
 		vResult += tex2Dgrad( TexCh, vUV + float2( -vOffsetX,  vOffsetY ), vDX, vDY );
-		vResult /= 9;
-		return vResult;
+		return vResult / 9.0f;
 	#endif
 	}
 
-	float gradient_border_process_channel_grad( out float3 vCh, float3 vInit, float vCamDist, float3 vNormal, float2 uv, in sampler2D gbTex, float2 FX_Alpha, float vOutlineMult, float vOutlineCutoff, float vStrength, float2 vDX, float2 vDY )
+	float gradient_border_process_channel_grad( out float3 vCh, float3 vInit, float vCamDist, float3 vNormal, float2 uv, in sampler2D gbTex, float2 FX_Alpha, float vOutlineMult, float vOutlineCutoff, float vStrength, float vPulse, float2 vDX, float2 vDY )
 	{
 		vCh = vInit;
 
-		const float PulseSpeedMult = 3.5f;
-		vStrength *= lerp( lerp( 0.45f, 1.0f, 1.0f - FX_Alpha.r ), 1.0f, ( sin( vGlobalTime * PulseSpeedMult ) + 1.0f ) / 2 );
+		vStrength *= lerp( lerp( 0.45f, 1.0f, 1.0f - FX_Alpha.r ), 1.0f, vPulse );
 
 		float vFullWidth = 5.25f / 255.0f;
 		float vGradientWidth = 0.5f / 255.0f;
 
 		float4 vGBDist = gradient_border_multisample_alpha_grad( tex2Dgrad( gbTex, uv, vDX, vDY ), gbTex, uv, vDX, vDY );
-		vGBDist.rgb = pow( vGBDist.rgb, 1.25f ) * 0.76f;
+		vGBDist.rgb = pow( vGBDist.rgb, vec3( 1.25f ) ) * 0.76f;
 
 		float Alpha = vGBDist.a;
 		float vColorOpacity = Levels( Alpha, 0.0f, vOutlineCutoff );
@@ -1073,17 +1138,19 @@ PixelShader =
 		vOutline *= vOutlineMult;
 
 		vColorOpacity = gradient_border_distance_to_alpha( vColorOpacity, vCamDist );
-		vColorOpacity *= floor(vOldOutline);
+		float vFloorOldOutline = floor( vOldOutline );
+		vColorOpacity *= vFloorOldOutline;
 
-		float vThick = smoothstep( 0.f, 1.f, Levels( Alpha, vOutlineCutoff - vFullWidth, vOutlineCutoff - vFullWidth + vGradientWidth ) ) ;
-		vThick *= floor(vOldOutline);
+		float vThick = smoothstep( 0.f, 1.f, Levels( Alpha, vOutlineCutoff - vFullWidth, vOutlineCutoff - vFullWidth + vGradientWidth ) );
+		vThick *= vFloorOldOutline;
 
 		float vMaxGradient = max( vColorOpacity, vOutline );
+		float vBlendMask = max( vMaxGradient, vThick );
 
-		vCh = lerp( vCh, vGBDist.rgb, max( vMaxGradient, vThick )* vStrength);
-		vCh = lerp( vCh, vCh * .5, vThick * saturate( vOutlineMult ) );
+		vCh = lerp( vCh, vGBDist.rgb, vBlendMask * vStrength );
+		vCh *= 1.0f - 0.5f * vThick * saturate( vOutlineMult );
 
-		return max( vMaxGradient, vThick ) * FX_Alpha.g;
+		return vBlendMask * FX_Alpha.g;
 	}
 #endif
 
@@ -1109,6 +1176,9 @@ PixelShader =
 		vUV.y *= 0.5f - HalfPix;
 		float2 vUV2 = float2( vUV.x, vUV.y + 0.5f );
 
+		float vGBOpacity = GB_OPACITY_NEAR + ( 1.0f - vGBCamDist ) * ( GB_OPACITY_FAR - GB_OPACITY_NEAR );
+		float vPulse = ( sin( vGlobalTime * 3.5f ) + 1.0f ) * 0.5f;
+
 		// Calculate color and transparency of both channels
 		float3 vGradMix;
 		
@@ -1118,14 +1188,13 @@ PixelShader =
 		// When it is 0 the channel changes neither colour nor alpha, so skip its 10 taps.
 		float2 vGBDX = ddx( vUV );
 		float2 vGBDY = ddy( vUV );	// vUV2 = vUV + const -> same gradients
-		float vGBOpacity = GB_OPACITY_NEAR + ( 1.0f - vGBCamDist ) * ( GB_OPACITY_FAR - GB_OPACITY_NEAR );
 
 		float2 vFXA = tex2Dgrad( TexCh2, vUV, vGBDX, vGBDY ).bg;
 		float vAlpha1 = 0.0f;
 		[branch]
 		if( vFXA.y > 0.0f )
 		{
-			vAlpha1 = gradient_border_process_channel_grad( vGradMix, vColor, vGBCamDistCh1, vNormal, vUV, TexCh1, vFXA, vOutlineMult, vOutlineCutoff.x, GB_STRENGTH_CH1, vGBDX, vGBDY );
+			vAlpha1 = gradient_border_process_channel_grad( vGradMix, vColor, vGBCamDistCh1, vNormal, vUV, TexCh1, vFXA, vOutlineMult, vOutlineCutoff.x, GB_STRENGTH_CH1, vPulse, vGBDX, vGBDY );
 			vColor = lerp( vColor, vGradMix, vGBOpacity * vFXA.y );
 		}
 
@@ -1134,22 +1203,24 @@ PixelShader =
 		[branch]
 		if( vFXB.y > 0.0f )
 		{
-			vAlpha2 = gradient_border_process_channel_grad( vGradMix, vColor, vGBCamDistCh2, vNormal, vUV2, TexCh1, vFXB, vOutlineMult, vOutlineCutoff.y, (1.0 - vAlpha1 * GB_STRENGTH_CH1 * GB_FIRST_LAYER_PRIORITY) * GB_STRENGTH_CH2, vGBDX, vGBDY );
+			vAlpha2 = gradient_border_process_channel_grad( vGradMix, vColor, vGBCamDistCh2, vNormal, vUV2, TexCh1, vFXB, vOutlineMult, vOutlineCutoff.y, (1.0 - vAlpha1 * GB_STRENGTH_CH1 * GB_FIRST_LAYER_PRIORITY) * GB_STRENGTH_CH2, vPulse, vGBDX, vGBDY );
 			vColor = lerp( vColor, vGradMix, vGBOpacity * vFXB.y );
 		}
 	#else
-		float vAlpha1 = gradient_border_process_channel( vGradMix, vColor, vGBCamDistCh1, vNormal, vUV, TexCh1, TexCh2, vOutlineMult, vOutlineCutoff.x, GB_STRENGTH_CH1 );
-		// Now mix, the resultat with background
-		float TranspA = tex2D( TexCh2, vUV ).g;		
-		vColor = lerp( vColor, vGradMix, ( GB_OPACITY_NEAR + ( 1.0f - vGBCamDist ) * ( GB_OPACITY_FAR - GB_OPACITY_NEAR ) ) * TranspA );
-		
-		
-		float vAlpha2 = gradient_border_process_channel( vGradMix, vColor, vGBCamDistCh2, vNormal, vUV2, TexCh1, TexCh2, vOutlineMult, vOutlineCutoff.y, (1.0 - vAlpha1 * GB_STRENGTH_CH1 * GB_FIRST_LAYER_PRIORITY) * GB_STRENGTH_CH2 );
-		float TranspB = tex2D( TexCh2, vUV2 ).g;
-		vColor = lerp( vColor, vGradMix, ( GB_OPACITY_NEAR + ( 1.0f - vGBCamDist ) * ( GB_OPACITY_FAR - GB_OPACITY_NEAR ) ) * TranspB );
+		float TranspA = 0.0f;
+		float vAlpha1 = gradient_border_process_channel_gl( vGradMix, vColor, vGBCamDistCh1, vNormal, vUV, TexCh1, TexCh2, vOutlineMult, vOutlineCutoff.x, GB_STRENGTH_CH1, vPulse, TranspA );
+		if ( TranspA > 0.0f )
+		{
+			vColor = lerp( vColor, vGradMix, vGBOpacity * TranspA );
+		}
+
+		float TranspB = 0.0f;
+		float vAlpha2 = gradient_border_process_channel_gl( vGradMix, vColor, vGBCamDistCh2, vNormal, vUV2, TexCh1, TexCh2, vOutlineMult, vOutlineCutoff.y, (1.0 - vAlpha1 * GB_STRENGTH_CH1 * GB_FIRST_LAYER_PRIORITY) * GB_STRENGTH_CH2, vPulse, TranspB );
+		if ( TranspB > 0.0f )
+		{
+			vColor = lerp( vColor, vGradMix, vGBOpacity * TranspB );
+		}
 	#endif
-		
-	//vColor = GetOverlay( vColor, ToLinear(vGradMix), 0.80);
 
 		// Return some alpha, so the postprocess will ignore gradient borders
 		// when applying season coloring overlay 
@@ -1210,12 +1281,14 @@ PixelShader =
 	void secondary_color_mask( inout float3 vColor, float3 vNormal, float2 vUV, in sampler2D TexMaskSampler, inout float vBloomAlpha )
 	{
 		float4 vColorMask = tex2D( TexMaskSampler, vUV ).rgba;
-		vColorMask.rgb = pow( vColorMask.rgb, 1.25f ) * 0.76f;
+		if ( vColorMask.a > 0.0f )
+		{
+			vColorMask.rgb = pow( vColorMask.rgb, vec3( 1.25f ) ) * 0.76f;
 
-		float vOccupationMask = CalculateOccupationMask( vUV );
-		vOccupationMask *= vColorMask.a;
-		vBloomAlpha = vBloomAlpha * ( 1.0f - vOccupationMask );
-		vColor = lerp( vColor, vColorMask.rgb, vOccupationMask );
+			float vOccupationMask = CalculateOccupationMask( vUV ) * vColorMask.a;
+			vBloomAlpha = vBloomAlpha * ( 1.0f - vOccupationMask );
+			vColor = lerp( vColor, vColorMask.rgb, vOccupationMask );
+		}
 	}
 	
 	void dominance_fx_apply(inout float3 Color, float3 Normal, float2 UV, in sampler2D Texture1, in sampler2D Texture2, in sampler2D Texture3, float2 OutlineCutoff, float2 CameraDistOverride, float OutlineMult)
@@ -1476,7 +1549,35 @@ PixelShader =
 		float2 B;
 		float3 M;
 		SampleWater( uv, vTime, B, M, normal, Lean1, Lean2 );
-	}	
+	}
+
+	void SampleWaterNormal( float2 uv, float vTime, out float3 normal, in sampler2D Lean2 )
+	{
+		float vT = vTime * WATER_TIME_SCALE;
+		float2 s = tex2D( Lean2, uv * ( 1000.0f * float2( 0.9f, 1.0f ) ) + vT * float2( 1.0f, 0.1f ) ).xy;
+		s += tex2D( Lean2, uv * ( 700.0f * float2( 0.95f, 1.05f ) ) + vT * float2( 0.1f, 2.0f ) ).xy;
+		s += tex2D( Lean2, uv * ( 534.0f * float2( 1.05f, 0.95f ) ) + vT * float2( -0.2f, -2.0f ) ).xy;
+		s += tex2D( Lean2, uv * 300.0f + vT * float2( -1.0f, -0.1f ) ).xy;
+		float2 B = ( 0.5f * s - 1.0f ) * 1.7f;
+		normal = normalize( float3( B.x, 1.0f, B.y ) );
+	}
+
+#ifndef PDX_OPENGL
+	void SampleWaterNormalGrad( float2 uv, float vTime, float2 vDX, float2 vDY, out float3 normal, in sampler2D Lean2 )
+	{
+		float vT = vTime * WATER_TIME_SCALE;
+		float2 m0 = 1000.0f * float2( 0.9f, 1.0f );
+		float2 m1 = 700.0f * float2( 0.95f, 1.05f );
+		float2 m2 = 534.0f * float2( 1.05f, 0.95f );
+		float2 m3 = float2( 300.0f, 300.0f );
+		float2 s = tex2Dgrad( Lean2, uv * m0 + vT * float2( 1.0f, 0.1f ), vDX * m0, vDY * m0 ).xy;
+		s += tex2Dgrad( Lean2, uv * m1 + vT * float2( 0.1f, 2.0f ), vDX * m1, vDY * m1 ).xy;
+		s += tex2Dgrad( Lean2, uv * m2 + vT * float2( -0.2f, -2.0f ), vDX * m2, vDY * m2 ).xy;
+		s += tex2Dgrad( Lean2, uv * m3 + vT * float2( -1.0f, -0.1f ), vDX * m3, vDY * m3 ).xy;
+		float2 B = ( 0.5f * s - 1.0f ) * 1.7f;
+		normal = normalize( float3( B.x, 1.0f, B.y ) );
+	}
+#endif
 	]]
 
 }

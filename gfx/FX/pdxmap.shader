@@ -237,50 +237,52 @@ PixelShader =
             vTileRepeat.x *= MAP_SIZE_X/MAP_SIZE_Y;
             
             float lod = clamp( mipmapLevel( vTileRepeat ) - 0.85f, 0.0f, 6.0f );
-            float vMipTexels = pow( 2.0f, ATLAS_TEXEL_POW2_EXPONENT - lod );
-                    
-            float3 normal = float3( 0, 1, 0 );
-            float4 diffuse = tex2Dlod( TerrainDiffuse, sample_terrain( IndexU.w, IndexV.w, vTileRepeat, vMipTexels, lod ) ).rgba;
+            float vMipTexels = exp2( ATLAS_TEXEL_POW2_EXPONENT - lod );
+
+            float4 vSampleW = sample_terrain( IndexU.w, IndexV.w, vTileRepeat, vMipTexels, lod );
+            float4 diffuse = tex2Dlod( TerrainDiffuse, vSampleW ).rgba;
             float vGlossiness = diffuse.a;
-                                    
-            float3 terrain_normal;
-            float4 terrain_normalRaw = tex2Dlod( TerrainNormal, sample_terrain( IndexU.w, IndexV.w, vTileRepeat, vMipTexels, lod ) );
-            
+
+            float4 terrain_normalRaw = tex2Dlod( TerrainNormal, vSampleW );
+
             if ( vAllSame < 1.0f )
             {
-                float4 ColorRD = tex2Dlod( TerrainDiffuse, sample_terrain( IndexU.x, IndexV.x, vTileRepeat, vMipTexels, lod ) ).rgba;
-                float4 ColorLU = tex2Dlod( TerrainDiffuse, sample_terrain( IndexU.y, IndexV.y, vTileRepeat, vMipTexels, lod ) ).rgba;
-                float4 ColorRU = tex2Dlod( TerrainDiffuse, sample_terrain( IndexU.z, IndexV.z, vTileRepeat, vMipTexels, lod ) ).rgba;
-        
-                float4 terrain_normalRD = tex2Dlod( TerrainNormal, sample_terrain( IndexU.x, IndexV.x, vTileRepeat, vMipTexels, lod ) );
-                float4 terrain_normalLU = tex2Dlod( TerrainNormal, sample_terrain( IndexU.y, IndexV.y, vTileRepeat, vMipTexels, lod ) );
-                float4 terrain_normalRU = tex2Dlod( TerrainNormal, sample_terrain( IndexU.z, IndexV.z, vTileRepeat, vMipTexels, lod ) );
-        
+                float4 vSampleRD = sample_terrain( IndexU.x, IndexV.x, vTileRepeat, vMipTexels, lod );
+                float4 vSampleLU = sample_terrain( IndexU.y, IndexV.y, vTileRepeat, vMipTexels, lod );
+                float4 vSampleRU = sample_terrain( IndexU.z, IndexV.z, vTileRepeat, vMipTexels, lod );
+
+                float4 ColorRD = tex2Dlod( TerrainDiffuse, vSampleRD ).rgba;
+                float4 ColorLU = tex2Dlod( TerrainDiffuse, vSampleLU ).rgba;
+                float4 ColorRU = tex2Dlod( TerrainDiffuse, vSampleRU ).rgba;
+
+                float4 terrain_normalRD = tex2Dlod( TerrainNormal, vSampleRD );
+                float4 terrain_normalLU = tex2Dlod( TerrainNormal, vSampleLU );
+                float4 terrain_normalRU = tex2Dlod( TerrainNormal, vSampleRU );
+
                 float2 vFrac = frac( float2( Input.uv.x * MAP_SIZE_X - 0.5f, Input.uv.y * MAP_SIZE_Y - 0.5f ) );
                 float2 vSmoothFrac = vFrac * vFrac * ( 3.0f - 2.0f * vFrac );
-        
+
                 diffuse = lerp( 
                     lerp( ColorRU, ColorLU, vSmoothFrac.x ),
                     lerp( ColorRD, diffuse, vSmoothFrac.x ), 
                         vSmoothFrac.y );
-        
+
                 terrain_normalRaw = lerp( 
                     lerp( terrain_normalRU, terrain_normalLU, vSmoothFrac.x ),
                     lerp( terrain_normalRD, terrain_normalRaw, vSmoothFrac.x ), 
                         vSmoothFrac.y );
             }
-            
-            terrain_normal = terrain_normalRaw.rbg - 0.5f;
+
+            float3 terrain_normal = terrain_normalRaw.rbg - 0.5f;
             terrain_normal.xy *= 1.15f;
             float vSpec = 0.0f;
 
-            terrain_normal = normalize( terrain_normal );
-            normal = RotateVectorByVector( normal, terrain_normal );
-            normal = normalize(normal);
-            
+            // RotateVectorByVector((0, 1, 0), terrain_normal) == terrain_normal
+            float3 normal = normalize( terrain_normal );
+
             float4 TerrainColor = tex2D( TerrainColorTint, Input.uv2 );
 
-            float vSnowAlpha = 1-vSpec;
+            float vSnowAlpha = 1.0f;
             diffuse.rgb = GetOverlay( diffuse.rgb, TerrainColor.rgb, COLORMAP_OVERLAY_STRENGTH );
 
             float4 vMudSnow = GetMudSnowColor( Input.prepos, SnowMudData );
@@ -291,40 +293,48 @@ PixelShader =
 
             float vBloomAlpha = 0.0f;
             gradient_border_apply( diffuse.rgb, normal, Input.uv2, GradientBorderChannel1, GradientBorderChannel2, 1.0f, vGBCamDistOverride_GBOutlineCutoff.zw, vGBCamDistOverride_GBOutlineCutoff.xy, vBloomAlpha );
-                    
+
             secondary_color_mask( diffuse.rgb, normal, Input.uv2, ProvinceSecondaryColorMap, vBloomAlpha );
 
             LightingProperties lightingProperties;
             lightingProperties._WorldSpacePos = Input.prepos;
+        #if defined(PDX_DEBUG_SUN_LIGHT) || defined(PDX_DEBUG_SUN_LIGHT_WITH_SHADOW)
             lightingProperties._ToCameraDir = normalize(vCamPos - Input.prepos);
+        #else
+            lightingProperties._ToCameraDir = vec3(0.0);
+        #endif
             lightingProperties._Normal = normal;
-            
             lightingProperties._Diffuse = diffuse.rgb;
             lightingProperties._Glossiness = 0.0f;
             lightingProperties._SpecularColor = vec3(0.0);
-            lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(0.0f);
-
+            lightingProperties._NonLinearGlossiness = 1.0f;
 
             float3 diffuseLight = vec3(0.0);
-            float3 specularLight = vec3(0.0);
+            float4 vShadowFOW = tex2Dproj( ShadowMap, Input.vScreenCoord );
+            float vShadowValue = saturate( vShadowFOW.r + ( 1.0f - ShadowFadeFactor ) );
+            float fShadowTerm = max( ( 1.0f - SHADOW_WEIGHT_TERRAIN ) + SHADOW_WEIGHT_TERRAIN * vShadowValue, 0.1f );
 
-            float fShadowTerm = max(GetShadowScaled( SHADOW_WEIGHT_TERRAIN, Input.vScreenCoord, ShadowMap ), 0.1f );
-        
-            CalculateSunLight( lightingProperties, fShadowTerm, diffuseLight, specularLight );
-            specularLight = vec3(0.0);
-            
-            float3 vOut = ComposeLightSnow(lightingProperties, diffuseLight, specularLight, vSnowAlpha);
-        
-            vOut = lerp( vOut, diffuse.rgb, BORDER_LIGHT_REMOVAL_FACTOR * ( 1 - vBloomAlpha ) );
-                
             float3 vGlobeNormal = CalcGlobeNormal( Input.prepos.xz );
             float vNightFactor = DayNightFactor( vGlobeNormal );
 
-            float3 vFOW = ApplyFOW( vOut, ShadowMap, Input.vScreenCoord );
-            vOut = lerp( vFOW, vOut, BORDER_FOW_REMOVAL_FACTOR * ( 1 - vBloomAlpha ) );
-            
-            vOut = DayNightWithBlend( vOut, vGlobeNormal, lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
-            
+            CalculateSunLightDiffuseCached( lightingProperties, fShadowTerm, vGlobeNormal, vNightFactor, diffuseLight );
+
+            float3 vOut = ComposeLightSnowCached( lightingProperties, diffuseLight, vec3(0.0), vSnowAlpha, vNightFactor );
+
+            vOut = lerp( vOut, diffuse.rgb, BORDER_LIGHT_REMOVAL_FACTOR * ( 1.0f - vBloomAlpha ) );
+
+            float3 vFOW = ApplyFOWSampled( vOut, vShadowFOW );
+            if ( BORDER_FOW_REMOVAL_FACTOR > 0.0f )
+            {
+                vOut = lerp( vFOW, vOut, BORDER_FOW_REMOVAL_FACTOR * ( 1.0f - vBloomAlpha ) );
+            }
+            else
+            {
+                vOut = vFOW;
+            }
+
+            vOut = DayNightWithBlendCached( vOut, vNightFactor, lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
+
             DebugReturn(vOut, lightingProperties, fShadowTerm);
 
             vOut = saturate( vOut );
@@ -338,42 +348,54 @@ PixelShader =
         float4 main( VS_OUTPUT_TERRAIN Input ) : PDX_COLOR
         {
             clip( WATER_HEIGHT - Input.prepos.y + TERRAIN_WATER_CLIP_HEIGHT );
-        
+
             float3 normal = normalize( tex2D( HeightNormal,Input.uv2 ).rbg - 0.5f );
             float3 diffuse = tex2D( TerrainDiffuse, Input.uv2 * float2(( MAP_SIZE_X / 32.0f ), ( MAP_SIZE_Y / 32.0f ) ) ).rgb;
-            
+
             float3 waterColorTint = tex2D( TerrainColorTint, Input.uv2 ).rgb;     
             waterColorTint *= WATER_COLOR_LIGHTNESS;
-            
+
             float vMin = 5.3f;
             float vMax = 13.0f; 
 
             float vWaterAlpha = saturate(( Input.prepos.y - vMin ) / ( vMax - vMin ) );
-        
-            float vGlossiness = MAP_SPECULAR_WIDTH;
-        
+
             LightingProperties lightingProperties;
             lightingProperties._WorldSpacePos = Input.prepos;
-            lightingProperties._ToCameraDir = normalize(vCamPos - Input.prepos);
+            lightingProperties._ToCameraDir = vec3(0.0);
             lightingProperties._Normal = normal;
             lightingProperties._Diffuse = diffuse;
 
             lightingProperties._Glossiness = 0.0f;
             lightingProperties._SpecularColor = vec3(0.0);
-            lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(0.0f);
-            
+            lightingProperties._NonLinearGlossiness = 1.0f;
+
             float3 diffuseLight = vec3(0.0);
-            float3 specularLight = vec3(0.0);       
             float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_TERRAIN, Input.vScreenCoord, ShadowMap );
-        
-            CalculateSunLight( lightingProperties, fShadowTerm, diffuseLight, specularLight );
-            CalculatePointLights( lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
-            specularLight = vec3(0.0);
-            
-            float3 vOut = ComposeLight(lightingProperties, diffuseLight, specularLight );
-                        
-            vOut = lerp( waterColorTint, vOut, vWaterAlpha );           
-        
+
+            float3 vGlobeNormal = CalcGlobeNormal( Input.prepos.xz );
+            float vNightFactor = DayNightFactor( vGlobeNormal );
+
+            CalculateSunLightDiffuseCached( lightingProperties, fShadowTerm, vGlobeNormal, vNightFactor, diffuseLight );
+
+            float2 LightIndexUV = GetLightIndexUV( lightingProperties._WorldSpacePos );
+            float4 LightIndices = tex2Dlod( LightIndexMap, float4( LightIndexUV, 0, 0 ) );
+            for ( int i = 0; i < 4; ++i )
+            {
+                float LightIndex = LightIndices[i] * 255.0;
+                if ( LightIndex >= 255.0 )
+                    break;
+
+                float4 LightData1 = tex2Dlod( LightDataMap, float4( ( LightIndex * 2 + 0.5 ) * INV_LIGHT_DATA_TEXTURE_SIZE, 0, 0, 0 ) );
+                float4 LightData2 = tex2Dlod( LightDataMap, float4( ( LightIndex * 2 + 1.5 ) * INV_LIGHT_DATA_TEXTURE_SIZE, 0, 0, 0 ) );
+                PointLight pointlight = GetPointLight( LightData1, LightData2 );
+                CalculatePointLightDiffuse( pointlight, lightingProperties, diffuseLight );
+            }
+
+            float3 vOut = ComposeLightCached( lightingProperties, diffuseLight, vec3(0.0), vNightFactor );
+
+            vOut = lerp( waterColorTint, vOut, vWaterAlpha );
+
             return float4( vOut, 1.0f );
         }
     ]]

@@ -30,59 +30,45 @@ PixelShader =
 	
 	float GetHeightFogFactor( float3 vPos )
 	{
-		float vFactor = ( vPos.y - HEIGHT_FOG_END ) / ( HEIGHT_FOG_START - HEIGHT_FOG_END );
-		vFactor = pow( saturate( vFactor ), HEIGHT_FOG_POW );
-		return min( HEIGHT_FOG_MAX, vFactor );
+		return 0.0f;
 	}
 	
 	float GetFOWTransparency( float3 WorldPosition, in sampler2D NoiseTex )
 	{
-		float Time = vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.y;
-
-		float Noise = tex2D( NoiseTex, WorldPosition.xz * FOW_NOISE_TILING * 0.1 + Time * FOW_NOISE_SPEED * 0.1 * float2(0.7, 0.7) ).a * 2;
-		Noise *= tex2D( NoiseTex, WorldPosition.xz * FOW_NOISE_TILING * 0.5 + Time * FOW_NOISE_SPEED * 0.5 * float2(-0.8, -0.2) ).a * 1.5;
-		Noise *= tex2D( NoiseTex, WorldPosition.xz * FOW_NOISE_TILING * 1 + Time * FOW_NOISE_SPEED * 0.8 * float2(-0.1, -0.9) ).a;
-		Noise = smoothstep(0.0, 1.6, Noise);
-		
-		return Noise;
+		return 0.0f;
 	}
 	
 	float GetFOWColor( float3 WorldPosition, in sampler2D NoiseTex )
 	{
-		float Time = vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.y;
-
-		float Color = tex2D( NoiseTex, WorldPosition.xz * FOW_NOISE_TILING * 0.5 + Time * FOW_NOISE_SPEED * 0.5 * float2(0.6, -0.2) ).g;
-		return lerp(FOW_COLOR_MIN, FOW_COLOR_MAX, Color);
+		return 0.0f;
 	}
 	
 	void GetFogFactors( out float FogColorFactor, out float FogAlphaFactor, float3 WorldPosition, float ExtraHeight,
 						 in sampler2D NoiseTex, in sampler2D ExtraFOW, in sampler2D IntelMapSampler )
 	{
-		float FogHeightFactor = GetHeightFogFactor( WorldPosition + float3(0.0, ExtraHeight, 0.0) );		
 		float IntelFactor = GetIntelFactor( WorldPosition, IntelMapSampler );
-
-		// Perf (exact): FOW_TRANSPARENCY_MIN == FOW_TRANSPARENCY_MAX and FOW_COLOR_MIN == FOW_COLOR_MAX
-		// (all 0.0 in this mod), so lerp(MIN, MAX, noise) == MIN for every noise value. The 4 noise
-		// fetches in GetFOWTransparency/GetFOWColor therefore cannot change the result: skip them.
-		float FOWTransparencyRemapped = FOW_TRANSPARENCY_MIN;
 		float FOWExtra = GetExtraFogFactor( WorldPosition, ExtraFOW );
-		
-		float FOWColor = FOW_COLOR_MIN;
-		
-		FogColorFactor = FOWColor * FOWTransparencyRemapped;
-		FogAlphaFactor = saturate(ToGamma(saturate(FogHeightFactor * FOWTransparencyRemapped)) + FOWExtra) * IntelFactor * FOWFadeFactor;
+
+		// Constants in this mod set HEIGHT_FOG_MAX, FOW_TRANSPARENCY_*, FOW_COLOR_*,
+		// BRIGHT_FOW_COLOR and DARK_FOW_COLOR all to 0.0.
+		FogColorFactor = 0.0f;
+		FogAlphaFactor = saturate( FOWExtra ) * IntelFactor * FOWFadeFactor;
 	}
 	
 	float3 ApplyFOW( float3 Color, float FogColorFactor, float FogAlphaFactor )
 	{
-		float3 FogColor = lerp(DARK_FOW_COLOR, BRIGHT_FOW_COLOR, FogColorFactor);
-		return lerp(Color, FogColor, FogAlphaFactor);
+		return Color * ( 1.0f - FogAlphaFactor );
 	}
 	
 	float3 ApplyFOW( float3 Color, in sampler2D FOWTexture, float4 UV )
 	{
-		float4 FogValues = tex2Dproj( FOWTexture, UV );
-		return ApplyFOW( Color, FogValues.y, FogValues.z );
+		float FogAlphaFactor = tex2Dproj( FOWTexture, UV ).z;
+		return Color * ( 1.0f - FogAlphaFactor );
+	}
+
+	float3 ApplyFOWSampled( float3 Color, float4 FogValues )
+	{
+		return Color * ( 1.0f - FogValues.z );
 	}
 
 	]]

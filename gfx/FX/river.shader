@@ -306,9 +306,8 @@ PixelShader =
 		
 			SampleWater( Input.vUV, vUVMultipliers, vTimeDirectionSeasonLerp.x * vTimeDirectionSeasonLerp.y * 0.05f, vTimeMultipliers, B, M, waterNormal, LeanTexture1, LeanTexture2 );
 			
-			float3 SunDirWater = float3( 0, 1, 0 );
-		
-			float3 H = normalize( normalize(vCamPos - Input.vPrePos_Fade.xyz).xzy + -SunDirWater.xzy );
+			float3 vToCamDir = normalize( vCamPos - Input.vPrePos_Fade.xyz );
+			float3 H = normalize( vToCamDir.xzy + float3( 0.0f, 0.0f, -1.0f ) );
 			float2 HWave = H.xy/H.z - B;
 		
 			float3 sigma = M - float3( B*B, B.x*B.y);
@@ -319,30 +318,30 @@ PixelShader =
 			float3 normal = waterNormal;
 		
 		
-			float gradientBorderFactor = 1.0f - gradient_border_camera_distance();
+			float gradientBorderFactor = clamp( cam_distance( GB_CAM_MIN, GB_CAM_MAX ), 0, GB_CAM_MAX_FILLING_CLAMP );
 
 			float vBloomAlpha = 0.0f;	
 			
-			float3 vEyeDir = normalize( Input.vPrePos_Fade.xyz - vCamPos.xyz );
+			float3 vEyeDir = -vToCamDir;
 			float3 reflection = reflect( vEyeDir, normal );
 			float3 reflectiveColor = texCUBE( ReflectionCubeMap, reflection ).rgb * 1.3;
 
 			float fresnelBias = 0.5f;
-			float fresnel = saturate( dot( -vEyeDir, normal ) ) * 0.5f;
-			fresnel = saturate( fresnelBias + ( 1.0f - fresnelBias ) * pow( 1.0f - fresnel, 10.0) );
+			float fresnel = saturate( dot( vToCamDir, normal ) ) * 0.5f;
+			float fresnelInv = 1.0f - fresnel;
+			float fresnelInv2 = fresnelInv * fresnelInv;
+			float fresnelInv4 = fresnelInv2 * fresnelInv2;
+			fresnel = saturate( fresnelBias + ( 1.0f - fresnelBias ) * ( fresnelInv4 * fresnelInv4 * fresnelInv2 ) );
 			waterColor = waterColor * ( 1.0f - fresnel ) + reflectiveColor * fresnel;
 
 			float3 diffuse = lerp( waterColor, diffuseColor.rgb, waterSideAlpha.x );
 			
-			float vSnowSpecGloss = 0;
-			
-			float vSpecularIntensity = lerp(.085, 0.051, vSnowSpecGloss);
-			vSpecularIntensity = lerp( vSpecularIntensity, diffuseColor.a, waterSideAlpha.x ) * ( 1.0f - gradientBorderFactor*0.5 );
-			float vGlossiness =  lerp( spec / 0.5f, 5.0f, waterSideAlpha.x ) + vSnowSpecGloss * SNOW_SPEC_GLOSS_MULT;
+			float vSpecularIntensity = lerp( 0.085f, diffuseColor.a, waterSideAlpha.x ) * ( 1.0f - gradientBorderFactor*0.5 );
+			float vGlossiness =  lerp( spec * 2.0f, 5.0f, waterSideAlpha.x );
 			
 			LightingProperties lightingProperties;
 			lightingProperties._WorldSpacePos = Input.vPrePos_Fade.xyz;
-			lightingProperties._ToCameraDir = normalize(vCamPos - Input.vPrePos_Fade.xyz);
+			lightingProperties._ToCameraDir = vToCamDir;
 			lightingProperties._Diffuse = diffuse;
 			lightingProperties._Normal = normal;
 			lightingProperties._Glossiness = vGlossiness;
@@ -352,11 +351,17 @@ PixelShader =
 			float3 diffuseLight = vec3(0.0);
 			float3 specularLight = vec3(0.0);
 		
-			float fShadowTerm = GetShadowScaled( SHADOW_WEIGHT_RIVER, Input.vScreenCoord, ShadowMap );
-			CalculateSunLight( lightingProperties, fShadowTerm, diffuseLight, specularLight );
-			float3 vOut = ComposeLight(lightingProperties, diffuseLight, specularLight);
-			vOut = ApplyFOW( vOut, ShadowMap, Input.vScreenCoord );
-			vOut = DayNightWithBlend( vOut, CalcGlobeNormal( Input.vPrePos_Fade.xz ), lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
+			float4 vShadowFOW = tex2Dproj( ShadowMap, Input.vScreenCoord );
+			float vShadowValue = saturate( vShadowFOW.r + ( 1.0f - ShadowFadeFactor ) );
+			float fShadowTerm = ( 1.0f - SHADOW_WEIGHT_RIVER ) + SHADOW_WEIGHT_RIVER * vShadowValue;
+
+			float3 vGlobeNormal = CalcGlobeNormal( Input.vPrePos_Fade.xz );
+			float vNightFactor = DayNightFactor( vGlobeNormal );
+
+			CalculateSunLightCached( lightingProperties, fShadowTerm, vGlobeNormal, vNightFactor, diffuseLight, specularLight );
+			float3 vOut = ComposeLightCached(lightingProperties, diffuseLight, specularLight, vNightFactor);
+			vOut = ApplyFOWSampled( vOut, vShadowFOW );
+			vOut = DayNightWithBlendCached( vOut, vNightFactor, lerp(BORDER_NIGHT_DESATURATION_MAX, 1.0f, vBloomAlpha) );
 			float vFadeValue = ( 1.0f - Input.vPrePos_Fade.w );
 			float vFastFade = vFadeValue * vFadeValue * vFadeValue * vFadeValue;
 			vFastFade = vFastFade * vFastFade;

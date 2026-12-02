@@ -426,6 +426,11 @@ PixelShader =
 		float3 ApplySnowMesh( float3 vColor, float3 vPos, inout float3 vNormal, float4 vFoWColor, out float vSnowAlpha )
 		{
 			float vIsSnow = GetSnow( vFoWColor );
+			if ( vIsSnow <= 0.0f )
+			{
+				vSnowAlpha = 0.0f;
+				return vColor;
+			}
 			float vSnowFade = saturate( saturate( vNormal.y - saturate( 1.0f - vIsSnow ) )*vIsSnow*5.5f*saturate( ( vNormal.y - 0.5f ) * 1000.0f ) );
 						
 			float vOpacity = cam_distance( SNOW_CAM_MIN, SNOW_CAM_MAX );
@@ -477,6 +482,7 @@ PixelShader =
 			float3 vNormalSample =  UnpackRRxGNormal(vNormalMap);
 			
 			lightingProperties._Glossiness = vProperties.a;
+			lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(lightingProperties._Glossiness);
 		#else
 			#ifdef EMISSIVE
 				float vEmissive = vProperties.b;
@@ -489,9 +495,8 @@ PixelShader =
 			#else
 				lightingProperties._Glossiness = SPECULAR_WIDTH;
 			#endif
+			lightingProperties._NonLinearGlossiness = 1.0f;
 		#endif
-		
-			lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(lightingProperties._Glossiness);
 		
 			float3x3 TBN = Create3x3( normalize( In.vTangent ), normalize( In.vBitangent ), vInNormal );
 			float3 vNormal = normalize(mul( vNormalSample, TBN ));
@@ -517,8 +522,9 @@ PixelShader =
 			secondary_color_mask( vColor.rgb, vNormal, map_uv, ProvinceSecondaryColorMap, vBloomAlpha );	
 		#endif
 		
+			float3 vToCamDir = normalize(vCamPos - vPos);
 			lightingProperties._WorldSpacePos = vPos;
-			lightingProperties._ToCameraDir = normalize(vCamPos - vPos);
+			lightingProperties._ToCameraDir = vToCamDir;
 			lightingProperties._Normal = vNormal;
 
 		#ifdef PDX_IMPROVED_BLINN_PHONG
@@ -532,11 +538,14 @@ PixelShader =
 			
 			float3 diffuseLight = vec3(0.0);
 			float3 specularLight = vec3(0.0);
-			CalculateSunLight(lightingProperties, fShadowTerm, diffuseLight, specularLight);
+			float3 vGlobalNormal = CalcGlobeNormal( vPos.xz );
+			float vDayNightFactor = DayNightFactor( vGlobalNormal );
+
+			CalculateSunLightCached(lightingProperties, fShadowTerm, vGlobalNormal, vDayNightFactor, diffuseLight, specularLight);
 			CalculatePointLights(lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
 		
 		#ifdef PDX_IMPROVED_BLINN_PHONG
-			float3 vEyeDir = normalize( vPos - vCamPos.xyz );
+			float3 vEyeDir = -vToCamDir;
 			float3 reflection = reflect( vEyeDir, vNormal );
 			float MipmapIndex = GetEnvmapMipLevel(lightingProperties._Glossiness); 
 			
@@ -545,18 +554,14 @@ PixelShader =
 		#endif
 		
 		#ifdef PDX_SNOW
-			vColor = ComposeLightSnow(lightingProperties, diffuseLight, specularLight, vSnowAlpha);
+			vColor = ComposeLightSnowCached(lightingProperties, diffuseLight, specularLight, vSnowAlpha, vDayNightFactor);
 		#else
-			vColor = ComposeLightMesh(lightingProperties, diffuseLight, specularLight, vSnowAlpha);
+			vColor = ComposeLightMeshCached(lightingProperties, diffuseLight, specularLight, vSnowAlpha, vDayNightFactor);
 		#endif
-
-			float3 vGlobalNormal = CalcGlobeNormal( vPos.xz );
 
 			float alpha = 0.0f;
 		#ifdef EMISSIVE
-			float vDayNightFactor = DayNightFactor( vGlobalNormal );
 			vEmissive = vEmissive * vDayNightFactor;
-			//vColor = lerp( vColor, float3(1,0.7,0), vEmissive * vDayNightFactor );	
 			vColor = lerp( vColor, vDiffuse.rgb, vEmissive );
 			alpha = vEmissive;
 		#endif
@@ -566,14 +571,7 @@ PixelShader =
 			GetFogFactors( FogColorFactor, FogAlphaFactor, vPos, 0.0 /*In.vPos_Height.w * 1.0 + 2.5*/, FOWNoise, FOWHeight, IntelMap);
 			vColor = ApplyFOW( vColor, FogColorFactor, min( FogAlphaFactor, NegFogMultiplier ) );
 
-			vColor.rgb = ApplyDistanceFog( vColor.rgb, vPos );			
-			vColor.rgb = DayNight( vColor.rgb, vGlobalNormal );
-
-/*		#ifdef RIM_LIGHT
-			float vRim = smoothstep( RIM_START, RIM_END, 1.0f - dot( vInNormal, lightingProperties._ToCameraDir ) );
-			vColor.rgb = lerp( vColor.rgb, RIM_COLOR.rgb, vRim );
-		#endif	
-*/			
+			vColor.rgb = DayNightCached( vColor.rgb, vDayNightFactor );
 
 			DebugReturn(vColor, lightingProperties, fShadowTerm);
 			
@@ -581,7 +579,7 @@ PixelShader =
 			alpha = TrainColor.a;
 			vColor *= TrainColor.rgb;
 			float2 toPos = vPos.xz - TrainAlphaStart;
-			float cosPos2d = dot( normalize( toPos ), TrainAlphaDir );
+			float cosPos2d = dot( toPos, TrainAlphaDir );
 			float clipalpha = step( 0.0f, cosPos2d );
 			float smoothalpha = smoothstep( 0.0f, 2.5f, length( toPos ) );
 
