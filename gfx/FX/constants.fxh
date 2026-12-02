@@ -14,12 +14,12 @@ Code
 static const float NIGHT_AMBIENT_BOOST = 3.0f; // can just be baked into the below later ye?
 
 
-static const float3 DayAmbientMapPosX = float3(0.1, 0.1, 0.05);  // right
-static const float3 DayAmbientMapNegX = float3(0.15, 0.15, 0.15);  // left
-static const float3 DayAmbientMapPosY = float3(0.03, 0.03, 0.06);  // kills everything
+static const float3 DayAmbientMapPosX = float3(0.1188, 0.1188, 0.0594);  // right
+static const float3 DayAmbientMapNegX = float3(0.1782, 0.1782, 0.1782);  // left
+static const float3 DayAmbientMapPosY = float3(0.03564, 0.03564, 0.07128);  // kills everything
 static const float3 DayAmbientMapNegY = float3(0.0, 0.0, 0.0);  // from under
-static const float3 DayAmbientMapPosZ = float3(0.0502, 0.05023, 0.1023);  // top
-static const float3 DayAmbientMapNegZ = float3(0.03, 0.033, 0.033);  // bottom
+static const float3 DayAmbientMapPosZ = float3(0.05964, 0.05967, 0.12153);  // top
+static const float3 DayAmbientMapNegZ = float3(0.03564, 0.0392, 0.0392);  // bottom
 
 static const float3 NightAmbientMapPosX = float3(0.2, 0.2, 0.2);  // right
 static const float3 NightAmbientMapNegX = float3(0.0, 0.0, 0.0);  // left
@@ -40,7 +40,7 @@ static const float3 NightAmbientNegZ = float3(0.8, 0.8, 0.8);  // bottom
 // ------------------    Specular       -------------------------
 // --------------------------------------------------------------
 static const float SPECULAR_WIDTH 				= 15.0;
-static const float SPECULAR_MULTIPLIER			= 1.0;
+static const float SPECULAR_MULTIPLIER			= 1.08;
 static const float MAP_SPECULAR_WIDTH			= 15.0;
 
 // --------------------------------------------------------------
@@ -85,7 +85,7 @@ static const float 	ICE_NOISE_TILING  			= 0.00f;
 static const float WATER_COLOR_LIGHTNESS = 0.35;
 static const float WATER_RIPPLE_EFFECT = 0.0525;
 
-static const float COLORMAP_OVERLAY_STRENGTH 	= 0.75f; //0.7f;
+static const float COLORMAP_OVERLAY_STRENGTH 	= 0.80f; //0.7f;
 static const float3 FAKE_CUBEMAP_COLOR 			= float3(0.0f, 0.0f, 0.0f);
 
 // MILD_WINTER_VALUE = ###,						defines.lua   (reload defines)
