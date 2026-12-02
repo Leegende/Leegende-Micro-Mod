@@ -1,18 +1,5 @@
 ﻿l_german:
  
- sp_tag_aircraft_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Flugzeuge)"
- sp_tag_helicopter_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Hubschrauber)"
- sp_tag_jet_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Düsentriebwerk)"
- sp_tag_bomb_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Bomben)"
- sp_tag_guided_bomb_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Lenkbomben)"
- sp_tag_tank_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Panzer)"
- sp_tag_artillery_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Artillerie)"
- sp_tag_submarine_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (U-Boote)"
- sp_tag_surface_ship_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Oberflächenschiffe)"
- sp_tag_nuclear_warfare_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Atomwaffen)"
- sp_tag_nuclear_power_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Atomenergie)"
- sp_tag_radar_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Radar)"
- sp_tag_rocket_speed_factor: "£special_project_modifier_texticon  Sonderprojektgeschwindigkeit (Rakete)"
  
  specialization_nuclear: "£nuclear_facility_building_texticon  Nuklearforschung"
  specialization_naval: "£naval_facility_building_texticon  Schiffsbautechnik"
@@ -23,7 +10,3 @@
  #specialization_air_short: "£air_facility_building_texticon  Air"
  #specialization_land_short: "£land_facility_building_texticon  Land"
  
- specialization_air_speed_factor: "£air_facility_construction_texticon  Sonderprojektgeschwindigkeit ($specialization_air$)"
- specialization_land_speed_factor: "£land_facility_construction_texticon  Sonderprojektgeschwindigkeit ($specialization_land$)"
- specialization_naval_speed_factor: "£naval_facility_construction_texticon  Sonderprojektgeschwindigkeit ($specialization_naval$)"
- specialization_nuclear_speed_factor: "£nuclear_facility_construction_texticon  Sonderprojektgeschwindigkeit ($specialization_nuclear$)"

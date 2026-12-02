@@ -63,7 +63,6 @@
  
  bunker: "£land_fort_building_texticon  Land Fort"
  bunker_plural: "£land_fort_building_texticon  Land Forts"
- modifier_state_bunker_max_level_terrain_limit: "Maximum $bunker$ Level"
  
  coastal_bunker: "£coastal_fort_building_texticon  Coastal Fort"
  coastal_bunker_plural: "£coastal_fort_building_texticon  Coastal Forts"

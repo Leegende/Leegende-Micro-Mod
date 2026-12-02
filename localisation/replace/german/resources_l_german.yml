@@ -18,8 +18,3 @@
  PRODUCTION_STATE_ENERGY_USAGE_FACTORIES: "£factory_energy_consumption_modifier_texticon  Energieverbrauch (Fabriken): $VALUE|H$"
  PRODUCTION_STATE_ENERGY_EFFICIENCY: "£factory_energy_consumption_modifier_texticon  Energieeffizienz: $VALUE|H$"
  MODIFIER_ENERGY_GAIN_FACTOR: "£energy_gain_per_coal_modifier_texticon  Energiegewinn pro Einheit Kohle"
- MODIFIER_LOCAL_RESOURCES_FACTOR: "£production_resource_need_modifier_texticon  Ressourcenproduktion"
- MODIFIER_FUEL_GAIN_ADD: "£fuel_gain_per_oil_modifier_texticon  Treibstoffzugewinn pro Öl"
- MODIFIER_FUEL_GAIN_FACTOR: "£fuel_gain_per_oil_modifier_texticon  Treibstoffzugewinn pro Öl"
- MODIFIER_FUEL_GAIN_FACTOR_FROM_STATES: "£fuel_gain_from_refineries_modifier_texticon  Treibstoffzugewinn durch Raffinerien"
- MODIFIER_FUEL_GAIN_FROM_STATES: "£fuel_gain_from_refineries_modifier_texticon  Treibstoffzugewinn durch Raffinerien"

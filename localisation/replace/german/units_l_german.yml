@@ -1,37 +1,12 @@
 ﻿l_german:
 
- modifier_army_sub_unit_infantry_attack_factor: "£infantry_unit_offence_texticon  Angriff (Infanterie)"
- MODIFIERS_ARMY_INFANTRY_ATTACK_FACTOR: "£infantry_unit_offence_texticon  Angriff (Infanterie)"
- MODIFIER_ARMY_INFANTRY_ATTACK_FACTOR: "£infantry_unit_offence_texticon  Angriff (Infanterie)"
- modifier_army_sub_unit_infantry_defence_factor: "£infantry_unit_defence_texticon  Verteidigung (Infanterie)"
- MODIFIERS_ARMY_INFANTRY_DEFENCE_FACTOR: "£infantry_unit_defence_texticon  Verteidigung (Infanterie)"
- MODIFIER_ARMY_INFANTRY_DEFENCE_FACTOR: "£infantry_unit_defence_texticon  Verteidigung (Infanterie)"
- modifier_army_sub_unit_infantry_speed_factor: "£infantry_unit_speed_texticon  Geschwindigkeit (Infanterie)"
  
- MODIFIER_CAVALRY_ATTACK_FACTOR: "£cavalry_unit_offence_texticon  Angriff (Kavallerie)"
- modifier_army_sub_unit_cavalry_attack_factor: "£cavalry_unit_offence_texticon  Angriff (Kavallerie)"
- MODIFIER_CAVALRY_DEFENCE_FACTOR: "£cavalry_unit_defence_texticon  Verteidigung (Kavallerie)"
- modifier_army_sub_unit_cavalry_defence_factor: "£cavalry_unit_defence_texticon  Verteidigung (Kavallerie)"
- modifier_army_sub_unit_cavalry_speed_factor: "£cavalry_unit_speed_texticon  Kavalleriegeschwindigkeit"
  
- MODIFIER_ARMY_ARTILLERY_ATTACK_FACTOR: "£artillery_unit_offence_texticon  Angriff (Artillerie)"
- MODIFIERS_ARMY_ARTILLERY_ATTACK_FACTOR: "£artillery_unit_offence_texticon  Angriff (Artillerie)"
- MODIFIER_ARMY_ARTILLERY_DEFENCE_FACTOR: "£artillery_unit_defence_texticon  Verteidigung (Artillerie)"
- MODIFIERS_ARMY_ARTILLERY_DEFENCE_FACTOR: "£artillery_unit_defence_texticon  Verteidigung (Artillerie)"
  
  modifier_army_sub_unit_category_rocket_artillery_attack_factor: "£artillery_unit_offence_texticon  Angriff (Alle Raketenartillerie)"
  
- MODIFIERS_ARMY_ARMOR_ATTACK_FACTOR: "£armor_unit_offence_texticon  Angriff (Panzer)"
- MODIFIER_ARMY_ARMOR_ATTACK_FACTOR: "£armor_unit_offence_texticon  Angriff (Panzer)"
- MODIFIERS_ARMY_ARMOR_DEFENCE_FACTOR: "£armor_unit_defence_texticon  Verteidigung (Panzer)"
- MODIFIER_ARMY_ARMOR_DEFENCE_FACTOR: "£armor_unit_defence_texticon  Verteidigung (Panzer)"
- MODIFIER_ARMY_ARMOR_SPEED_FACTOR: "£armor_unit_speed_texticon  Geschwindigkeit (Panzer)"
  
- MODIFIER_MOTORIZED_ATTACK_FACTOR: "£motorized_unit_offence_texticon  Angriff (Motorisierte Infanterie)"
- MODIFIER_MOTORIZED_DEFENCE_FACTOR: "£motorized_unit_defence_texticon  Verteidigung (Motorisierte Infanterie)"
  
- MODIFIER_MECHANIZED_ATTACK_FACTOR: "£mechanized_unit_offence_texticon  Mechanisierter Angriff"
- MODIFIER_MECHANIZED_DEFENCE_FACTOR: "£mechanized_unit_defence_texticon  Mechanisierte Verteidigung"
 
  #modifier_army_sub_unit_camelry_attack_factor: "Camelry Attack"
  #modifier_army_sub_unit_camelry_defence_factor: "Camelry Defense"
@@ -59,16 +34,7 @@
  #DOCTRINE_TRACK_SPECIAL_FORCES: "$special_forces$"
  #OFFICER_CORP_SPECIAL_FORCES_DOCTRINE: "$special_forces$"
  
- MODIFIER_SPECIAL_FORCES_ATTACK_FACTOR: "£special_forces_unit_offence_texticon  Angriff (Spezialeinheiten)"
- MODIFIER_SPECIAL_FORCES_DEFENCE_FACTOR: "£special_forces_unit_defence_texticon  Verteidigung (Spezialeinheiten)"
- modifier_army_sub_unit_category_special_forces_max_org_factor: "£special_forces_unit_organization_texticon  Organisation (Spezialeinheiten)"
  MODIFIER_ARMY_SUB_UNIT_CATEGORY_SPECIAL_FORCES_MAX_ORG_FACTOR: "£special_forces_unit_organization_texticon  Organisation (Spezialeinheiten)"
- MODIFIER_SPECIAL_FORCES_TRAINING_TIME_FACTOR: "£special_forces_unit_training_time_texticon  Ausbildungsdauer Spezialeinheiten-Division"
- MODIFIER_SPECIAL_FORCES_CAP_FLAT: "£special_forces_unit_cap_texticon  Einheitenlimit (Spezialeinheiten)"
- MODIFIER_SPECIAL_FORCES_CAP: "£special_forces_unit_cap_texticon  Kapazitätsmultiplikator Spezialeinheiten"
- MODIFIER_SPECIAL_FORCES_MIN: "£special_forces_unit_cap_texticon  Mindestkapazität Spezialeinheiten"
- MODIFIER_SPECIAL_FORCES_NO_SUPPLY_GRACE: "£special_forces_unit_supply_grace_texticon  Aufschub des Nachschubs für Spezialeinheiten"
- MODIFIER_SPECIAL_FORCES_OUT_OF_SUPPLY_FACTOR: "£supply_penalties_modifier_texticon  Mangelnder Nachschub außerhalb des Kampfs (Spezialeinheiten)"
  MODIFIER_SPECIAL_FORCES_DOCTRINE_COST_FACTOR: "£land_doctrine_cost_modifier_texticon  Spezialeinheitendoktrin-Kosten"
   
  marine_tech: "£marines_unit_texticon  Marinetechnologie"
@@ -76,43 +42,19 @@
  modifier_army_sub_unit_marine_defence_factor: "£marines_unit_defence_texticon  Verteidigung (Marineinfanterie)"
  modifier_army_sub_unit_marine_speed_factor: "£marines_unit_speed_texticon  Geschwindigkeit (Marineinfanterie)"
  modifier_army_sub_unit_marine_max_org_factor: "£marines_unit_organization_texticon  Organisation (Marineinfanterie)"
- MODIFIER_MARINE_EXTRA_SUPPLY_GRACE: "£marines_unit_supply_grace_texticon  Nachschubfrist zusätzlicher Marinesoldat"
- MODIFIER_MARINES_SPECIAL_FORCES_CONTRIBUTION_FACTOR: "£marines_unit_contribution_texticon  Kapazitätsbeitrag (Marineinfanterie-Spezialeinheiten)"
  
  mountaineers_tech: "£mountaineers_unit_texticon  Gebirgsjägertechnologie"
- modifier_army_sub_unit_mountaineers_attack_factor: "£mountaineers_unit_offence_texticon  Angriff (Gebirgsjäger)"
- modifier_army_sub_unit_mountaineers_defence_factor: "£mountaineers_unit_defence_texticon  Verteidigung (Gebirgsjäger)"
- modifier_army_sub_unit_mountaineers_speed_factor: "£mountaineers_unit_speed_texticon  Geschwindigkeit (Gebirgsjäger)"
- modifier_army_sub_unit_mountaineers_max_org_factor: "£mountaineers_unit_organization_texticon  Organisation (Gebirgsjäger)"
- MODIFIER_MOUNTAINEERS_SPECIAL_FORCES_CONTRIBUTION_FACTOR: "£mountaineers_unit_contribution_texticon  Kapazitätsbeitrag (Gebirgsjäger-Spezialeinheiten)"
  
  para_tech: "£paratroopers_unit_texticon  Luftfahrttechnologie"
- modifier_army_sub_unit_paratrooper_attack_factor: "£paratroopers_unit_offence_texticon  Angriff (Fallschirmjäger)"
- modifier_army_sub_unit_paratrooper_defence_factor: "£paratroopers_unit_defence_texticon  Verteidigung (Fallschirmjäger)"
- modifier_army_sub_unit_paratrooper_speed_factor: "£paratroopers_unit_speed_texticon  Geschwindigkeit (Fallschirmjäger)"
- modifier_army_sub_unit_paratrooper_max_org_factor: "£paratroopers_unit_organization_texticon  Organisation (Fallschirmjäger)"
- MODIFIER_PARATROOPER_EXTRA_SUPPLY_GRACE: "£paratroopers_unit_supply_grace_texticon  Nachschubfrist zusätzlicher Fallschirmjäger"
- MODIFIER_PARATROOPERS_SPECIAL_FORCES_CONTRIBUTION_FACTOR: "£paratroopers_unit_contribution_texticon  Kapazitätsbeitrag (Fallschirmjäger-Spezialeinheiten)"
  
  ranger_battalion: "£rangers_unit_texticon  Ranger"
  rangers_tech_cat: "£rangers_unit_texticon  Rangertechnologie"
  MODIFIER_RANGERS_SPECIAL_FORCES_CONTRIBUTION_FACTOR: "£rangers_unit_contribution_texticon  Kapazitätsbeitrag (Ranger-Spezialeinheiten)"
  
- modifier_army_sub_unit_irregular_infantry_attack_factor: "£irregulars_unit_offence_texticon  Angriff (Irreguläre Infanterie)"
- modifier_army_sub_unit_irregular_infantry_defence_factor: "£irregulars_unit_defence_texticon  Verteidigung (Irreguläre Infanterie)"
- modifier_army_sub_unit_irregular_infantry_max_org_factor: "£irregulars_unit_organization_texticon  Organisation (Irreguläre Infanterie)"
- modifier_army_sub_unit_irregular_infantry_speed_factor: "£irregulars_unit_speed_texticon  Geschwindigkeit (Irreguläre Infanterie)"
 
  militia_tech: "£militia_unit_texticon  Milizen"
- modifier_army_sub_unit_militia_attack_factor: "£militia_unit_offence_texticon  Angriff (Milizen)"
- modifier_army_sub_unit_militia_defence_factor: "£militia_unit_defence_texticon  Verteidigung (Milizen)"
- modifier_army_sub_unit_militia_speed_factor: "£militia_unit_speed_texticon  Geschwindigkeit (Milizen)"
- modifier_army_sub_unit_militia_max_org_factor: "£militia_unit_organization_texticon  Organisation (Milizen)"
  #modifier_army_sub_unit_militia_org_recovery_cap_factor: "Militia Organization Recovery Cap"
  
- modifier_army_sub_unit_blackshirt_assault_battalion_attack_factor: "£militia_unit_offence_texticon  Angriff (Schwarzhemden-Sturmtrupp)"
- modifier_army_sub_unit_blackshirt_assault_battalion_defence_factor: "£militia_unit_defence_texticon  Verteidigung (Schwarzhemden-Sturmtrupp)"
- modifier_army_sub_unit_blackshirt_assault_battalion_speed_factor: "£militia_unit_speed_texticon  Geschwindigkeit (Schwarzhemden-Sturmtrupp)"
  #modifier_army_sub_unit_blackshirt_assault_battalion_max_org_factor: "Blackshirt Assault Battalion Organization"
  
  #modifier_army_sub_unit_military_police_attack_factor: "Military Police Attack"
@@ -123,27 +65,14 @@
  #modifier_army_sub_unit_long_range_patrol_support_attack_factor: "Long-Range Patrol Attack"
  #modifier_army_sub_unit_long_range_patrol_support_defence_factor: "Long-Range Patrol Defense"
  
- MODIFIER_SUBMARINE_ATTACK: "£submarine_unit_offence_texticon  U-Boot-Angriff"
- MODIFIER_SUBMARINE_ATTACK_FACTOR: "£submarine_unit_offence_texticon  U-Boot-Angriff"
  MODIFIERS_SUBMARINE_ATTACK_FACTOR_AGAINST_A_COUNTRY: " £submarine_unit_offence_texticon  Angriff (U-Boote) gegen ein Land"
- MODIFIER_NAVY_SUBMARINE_ATTACK_FACTOR: "£submarine_unit_offence_texticon  Angriff (U-Boote)"
  MODIFIERS_SUBMARINE_DEFENCE_FACTOR_AGAINST_A_COUNTRY: " £submarine_unit_defence_texticon  Verteidigung (U-Boote) gegen ein Land"
- MODIFIER_NAVY_SUBMARINE_DEFENCE_FACTOR: "£submarine_unit_defence_texticon  Verteidigung (U-Boote)"
  
- MODIFIER_NAVY_CAPITAL_SHIP_ATTACK_FACTOR: "£capital_ship_unit_offence_texticon  Angriff (Großkampfschiffe)"
  MODIFIER_NAVY_CAPITAL_SHIP_ATTACK_FACTOR_AGAINST_A_COUNTRY: " £capital_ship_unit_offence_texticon  Angriff (Großkampfschiffe) gegen ein Land"
  MODIFIER_NAVY_CAPITAL_SHIP_DEFENCE_FACTOR_AGAINST_A_COUNTRY: " £capital_ship_unit_defence_texticon  Verteidigung (Großkampfschiffe) gegen ein Land"
- MODIFIER_NAVY_CAPITAL_SHIP_DEFENCE_FACTOR: "£capital_ship_unit_armor_texticon  Verteidigung (Großkampfschiffe)"
  
- MODIFIER_NAVY_SCREEN_ATTACK_FACTOR: "£screen_ship_unit_offence_texticon  Angriff (Begleitschiffe)"
- MODIFIER_NAVY_SCREEN_DEFENCE_FACTOR: "£screen_ship_unit_defence_texticon  Verteidigung (Begleitschiffe)"
  
- MODIFIER_AIR_ATTACK: "£anti_air_attack_modifier_texticon  Luftangriff"
- MODIFIER_AIR_ATTACK_FACTOR: "£anti_air_attack_modifier_texticon  Luftangriff"
- MODIFIER_AIR_DEFENCE: "£defense_modifier_texticon  Luftverteidigung"
- MODIFIER_AIR_DEFENCE_FACTOR: "£defense_modifier_texticon  Luftverteidigung"
  
- MODIFIER_ROCKET_ATTACK_FACTOR: "£rocket_offence_texticon  Schaden durch Raketenbeschuss"
  
  GER_strafbataillon_spawn_tt: "£division_texticon  Erschafft §Y3 Strafdivisionen§! in §Y[ROOT.Capital.GetName]§!.\nSchaltet die limitierte Rekrutierung von §YStrafdivisionen§! frei."
   ITA_train_irregulars_create_units_tt: "£division_texticon  Rekrutiert §Y[ROOT.GetFlag][ROOT.GetAdjective]e§! irreguläre Einheiten in im Besitz und unter Kontrolle befindlichen Kolonien:"
