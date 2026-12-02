@@ -278,23 +278,39 @@ PixelShader =
 		float vMudCurrent = lerp( vMudSnowColor.r, vMudSnowColor.a, vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.z );
 		vMudCurrent *= 1.0 - saturate( saturate( vNormal.y - MUD_NORMAL_CUTOFF ) * ( ( 1.0 - MUD_NORMAL_CUTOFF ) * 1000.0 ) );
 		vMudCurrent = saturate( vMudCurrent * MUD_STRENGHTEN );
-		float4 vMudDiffuseGloss = tex2D( MudDiffuseGlossSampler, vPos.xz * MUD_TILING );
-		float4 vMudNormalSpec = tex2D( MudNormalSpecSampler, vPos.xz * MUD_TILING );
-		
-		float3 vMudNormal = normalize( vMudNormalSpec.rbg - 0.5 );
-		vMudNormal = normalize( RotateVectorByVector( vMudNormal, vNormal ) );
-		vNormal = normalize( lerp( vNormal, vMudNormal, vMudCurrent ) );
-		vGlossiness = lerp( vGlossiness, vMudDiffuseGloss.a, vMudCurrent );
-		vSpec = lerp( vSpec, vMudNormalSpec.a, vMudCurrent );
-		
-		// Adjust luminosity of mud based on luminosity of underlying terrain
-		// Weighted for clarity - Essential for clean mud blending. Difficult to discern underlying terrain otherwise.
-		float3 hsl = RGBtoHSL(vMudDiffuseGloss.rgb);
-		float lum = dot(vResult, float3(0.2126, 0.7152, 0.0722));
-		float weight = 0.32;
-		vMudDiffuseGloss.rgb = HSLtoRGB(float3(hsl.rg, hsl.b*weight + lum*(1-weight)));
-		
-		return lerp( vResult, vMudDiffuseGloss.rgb, vMudCurrent );
+		float2 vMudUV = vPos.xz * MUD_TILING;
+	#ifndef PDX_OPENGL
+		// Perf: with vMudCurrent == 0 every lerp below returns its first argument, so the
+		// result equals the input. Skip the 2 texture fetches + HSL math on mud-free pixels.
+		// Gradients are taken outside the branch so the mip level matches tex2D.
+		float2 vMudDX = ddx( vMudUV );
+		float2 vMudDY = ddy( vMudUV );
+		[branch]
+		if( vMudCurrent > 0.0f )
+		{
+			float4 vMudDiffuseGloss = tex2Dgrad( MudDiffuseGlossSampler, vMudUV, vMudDX, vMudDY );
+			float4 vMudNormalSpec = tex2Dgrad( MudNormalSpecSampler, vMudUV, vMudDX, vMudDY );
+	#else
+		{
+			float4 vMudDiffuseGloss = tex2D( MudDiffuseGlossSampler, vMudUV );
+			float4 vMudNormalSpec = tex2D( MudNormalSpecSampler, vMudUV );
+	#endif
+			float3 vMudNormal = normalize( vMudNormalSpec.rbg - 0.5 );
+			vMudNormal = normalize( RotateVectorByVector( vMudNormal, vNormal ) );
+			vNormal = normalize( lerp( vNormal, vMudNormal, vMudCurrent ) );
+			vGlossiness = lerp( vGlossiness, vMudDiffuseGloss.a, vMudCurrent );
+			vSpec = lerp( vSpec, vMudNormalSpec.a, vMudCurrent );
+
+			// Adjust luminosity of mud based on luminosity of underlying terrain
+			// Weighted for clarity - Essential for clean mud blending. Difficult to discern underlying terrain otherwise.
+			float3 hsl = RGBtoHSL(vMudDiffuseGloss.rgb);
+			float lum = dot(vResult, float3(0.2126, 0.7152, 0.0722));
+			float weight = 0.32;
+			vMudDiffuseGloss.rgb = HSLtoRGB(float3(hsl.rg, hsl.b*weight + lum*(1-weight)));
+
+			vResult = lerp( vResult, vMudDiffuseGloss.rgb, vMudCurrent );
+		}
+		return vResult;
 	}
 
 	float GetSnow( float4 vMudSnowColor )
@@ -302,34 +318,27 @@ PixelShader =
 		return lerp( vMudSnowColor.b, vMudSnowColor.g, vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.z ); //Get winter;
 	}
 
-	float3 ApplySnow( float3 vColor, float3 vPos, inout float3 vNormal, float4 vMudSnowColor, in sampler2D SnowTextureSampler,
-					 in sampler2D SnowNoise, inout float vGlossiness, inout float vSnowAlphaOut )
+	// Snow maths shared by both paths (unchanged from the original ApplySnow body).
+	float3 ApplySnowCore( float3 vColor, float3 vPos, inout float3 vNormal, float vIsSnow, float4 vSnowTexture, float vNoise,
+						 inout float vGlossiness, inout float vSnowAlphaOut )
 	{
 		float vSnowFade = saturate( vPos.y - SNOW_START_HEIGHT );
 		float vNormalFade = saturate( saturate( vNormal.y - SNOW_NORMAL_START ) * SNOW_CLIFFS );
-		float4 vSnowTexture = tex2D( SnowTextureSampler, vPos.xz * SNOW_TILING );
-		float vNoise = tex2D( SnowNoise, vPos.xz * SNOW_NOISE_TILING ).a;
-		
-		float vIsSnow = GetSnow( vMudSnowColor );
 
 		//Increase snow on ridges
 		float vTransp = vNoise;
 		vTransp += saturate( vPos.y - SNOW_RIDGE_START_HEIGHT )*( saturate( (vNormal.y-0.9f) * 1000.0f )*vIsSnow );
 		vTransp = saturate( vTransp );
-		
+
 		float vSnow = saturate( saturate( vTransp - ( 1.0f - vIsSnow ) ) * 5.0f );
 		float vFrost = saturate( saturate( vTransp + 0.5f ) - ( 1.0f - vIsSnow ) );
-		
+
 		float vOpacity = cam_distance( SNOW_CAM_MIN, SNOW_CAM_MAX );
 		vOpacity = SNOW_OPACITY_MIN + vOpacity * ( SNOW_OPACITY_MAX - SNOW_OPACITY_MIN );
-		
+
 		float vSnowAlpha = saturate( ( saturate( vSnow + vFrost ) * vSnowFade * vNormalFade * saturate(vIsSnow * 2.25) * vOpacity ) );
 		float vMinSnow = smoothstep( 0.0f, 1.0f, vIsSnow );
-		vColor = lerp( vColor, vSnowTexture.a * SNOW_COLOR, vSnowAlphaOut * saturate( vSnowAlpha + ( SNOW_FROST_MIN_EFFECT * vMinSnow ) ) );	
-
-		// if we want to flatten
-		//vNormal.y += 1.0f * vSnowAlpha;
-		//vNormal = normalize( vNormal );
+		vColor = lerp( vColor, vSnowTexture.a * SNOW_COLOR, vSnowAlphaOut * saturate( vSnowAlpha + ( SNOW_FROST_MIN_EFFECT * vMinSnow ) ) );
 
 		float3 vSnowNormal = normalize( vSnowTexture.rbg - 0.5f );
 		vSnowNormal = normalize( RotateVectorByVector( vSnowNormal, vNormal ) );
@@ -339,6 +348,38 @@ PixelShader =
 		vGlossiness += vSnowTexture.a * vSnowAlpha * SNOW_SPEC_GLOSS_MULT;
 
 		return vColor;
+	}
+
+	float3 ApplySnow( float3 vColor, float3 vPos, inout float3 vNormal, float4 vMudSnowColor, in sampler2D SnowTextureSampler,
+					 in sampler2D SnowNoise, inout float vGlossiness, inout float vSnowAlphaOut )
+	{
+		float vIsSnow = GetSnow( vMudSnowColor );
+	#ifndef PDX_OPENGL
+		// Perf: with vIsSnow == 0, vSnow, vFrost, vSnowAlpha and vMinSnow are all exactly 0,
+		// so color, normal and glossiness stay unchanged and the snow alpha becomes 0.
+		// Skip the 2 texture fetches + snow maths on snow-free pixels. Gradients are
+		// computed outside the branch so the mip level matches tex2D.
+		float2 vSnowUV = vPos.xz * SNOW_TILING;
+		float2 vNoiseUV = vPos.xz * SNOW_NOISE_TILING;
+		float2 vSnowDX = ddx( vSnowUV ), vSnowDY = ddy( vSnowUV );
+		float2 vNoiseDX = ddx( vNoiseUV ), vNoiseDY = ddy( vNoiseUV );
+		[branch]
+		if( vIsSnow > 0.0f )
+		{
+			float4 vSnowTexture = tex2Dgrad( SnowTextureSampler, vSnowUV, vSnowDX, vSnowDY );
+			float vNoise = tex2Dgrad( SnowNoise, vNoiseUV, vNoiseDX, vNoiseDY ).a;
+			vColor = ApplySnowCore( vColor, vPos, vNormal, vIsSnow, vSnowTexture, vNoise, vGlossiness, vSnowAlphaOut );
+		}
+		else
+		{
+			vSnowAlphaOut = 0.0f;
+		}
+		return vColor;
+	#else
+		float4 vSnowTexture = tex2D( SnowTextureSampler, vPos.xz * SNOW_TILING );
+		float vNoise = tex2D( SnowNoise, vPos.xz * SNOW_NOISE_TILING ).a;
+		return ApplySnowCore( vColor, vPos, vNormal, vIsSnow, vSnowTexture, vNoise, vGlossiness, vSnowAlphaOut );
+	#endif
 	}
 
 	float3 UnpackNormal( in sampler2D NormalTex, float2 uv )
@@ -986,6 +1027,66 @@ PixelShader =
 		return max( vMaxGradient, vThick ) * FX_Alpha.g;
 	}
 
+#ifndef PDX_OPENGL
+	// Perf variants of the two functions above with explicit gradients, so they may run
+	// inside dynamic branches. ddx/ddy of (uv + constant offset) equal ddx/ddy of uv, so
+	// every tap gets the same mip level as the tex2D original.
+	float4 gradient_border_multisample_alpha_grad( in float4 vCh, in sampler2D TexCh, in float2 vUV, float2 vDX, float2 vDY )
+	{
+	#ifdef LOW_END_GFX
+		return vCh;
+	#else
+		float vOffsetX = -0.5f / MAP_SIZE_X;
+		float vOffsetY = -0.5f / MAP_SIZE_Y;
+		float4 vResult = vCh;
+		vResult += tex2Dgrad( TexCh, vUV + float2( -vOffsetX, 0 ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2( 0, -vOffsetY ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2( vOffsetX, 0 ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2( 0, vOffsetY ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2( -vOffsetX, -vOffsetY ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2(  vOffsetX, -vOffsetY ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2(  vOffsetX,  vOffsetY ), vDX, vDY );
+		vResult += tex2Dgrad( TexCh, vUV + float2( -vOffsetX,  vOffsetY ), vDX, vDY );
+		vResult /= 9;
+		return vResult;
+	#endif
+	}
+
+	float gradient_border_process_channel_grad( out float3 vCh, float3 vInit, float vCamDist, float3 vNormal, float2 uv, in sampler2D gbTex, float2 FX_Alpha, float vOutlineMult, float vOutlineCutoff, float vStrength, float2 vDX, float2 vDY )
+	{
+		vCh = vInit;
+
+		const float PulseSpeedMult = 3.5f;
+		vStrength *= lerp( lerp( 0.45f, 1.0f, 1.0f - FX_Alpha.r ), 1.0f, ( sin( vGlobalTime * PulseSpeedMult ) + 1.0f ) / 2 );
+
+		float vFullWidth = 5.25f / 255.0f;
+		float vGradientWidth = 0.5f / 255.0f;
+
+		float4 vGBDist = gradient_border_multisample_alpha_grad( tex2Dgrad( gbTex, uv, vDX, vDY ), gbTex, uv, vDX, vDY );
+		vGBDist.rgb = pow( vGBDist.rgb, 1.25f ) * 0.76f;
+
+		float Alpha = vGBDist.a;
+		float vColorOpacity = Levels( Alpha, 0.0f, vOutlineCutoff );
+		float vOutline = 1.0f - Levels( Alpha, vOutlineCutoff, 1.0f );
+		float vOldOutline = vOutline;
+		vOutline *= floor(vColorOpacity);
+		vOutline *= vOutlineMult;
+
+		vColorOpacity = gradient_border_distance_to_alpha( vColorOpacity, vCamDist );
+		vColorOpacity *= floor(vOldOutline);
+
+		float vThick = smoothstep( 0.f, 1.f, Levels( Alpha, vOutlineCutoff - vFullWidth, vOutlineCutoff - vFullWidth + vGradientWidth ) ) ;
+		vThick *= floor(vOldOutline);
+
+		float vMaxGradient = max( vColorOpacity, vOutline );
+
+		vCh = lerp( vCh, vGBDist.rgb, max( vMaxGradient, vThick )* vStrength);
+		vCh = lerp( vCh, vCh * .5, vThick * saturate( vOutlineMult ) );
+
+		return max( vMaxGradient, vThick ) * FX_Alpha.g;
+	}
+#endif
+
 	void gradient_border_apply( inout float3 vColor, float3 vNormal, float2 vUV, 
 		in sampler2D TexCh1, in sampler2D TexCh2, 
 		float vOutlineMult, float2 vOutlineCutoff, float2 vCamDistOverride, inout float vBloomAlpha )
@@ -1011,6 +1112,32 @@ PixelShader =
 		// Calculate color and transparency of both channels
 		float3 vGradMix;
 		
+	#ifndef PDX_OPENGL
+		// Perf: process_channel returns (...) * FX_Alpha.g and the colour is lerped by
+		// (...) * Transp, where FX_Alpha.g and Transp are the same texel (TexCh2, uv).g.
+		// When it is 0 the channel changes neither colour nor alpha, so skip its 10 taps.
+		float2 vGBDX = ddx( vUV );
+		float2 vGBDY = ddy( vUV );	// vUV2 = vUV + const -> same gradients
+		float vGBOpacity = GB_OPACITY_NEAR + ( 1.0f - vGBCamDist ) * ( GB_OPACITY_FAR - GB_OPACITY_NEAR );
+
+		float2 vFXA = tex2Dgrad( TexCh2, vUV, vGBDX, vGBDY ).bg;
+		float vAlpha1 = 0.0f;
+		[branch]
+		if( vFXA.y > 0.0f )
+		{
+			vAlpha1 = gradient_border_process_channel_grad( vGradMix, vColor, vGBCamDistCh1, vNormal, vUV, TexCh1, vFXA, vOutlineMult, vOutlineCutoff.x, GB_STRENGTH_CH1, vGBDX, vGBDY );
+			vColor = lerp( vColor, vGradMix, vGBOpacity * vFXA.y );
+		}
+
+		float2 vFXB = tex2Dgrad( TexCh2, vUV2, vGBDX, vGBDY ).bg;
+		float vAlpha2 = 0.0f;
+		[branch]
+		if( vFXB.y > 0.0f )
+		{
+			vAlpha2 = gradient_border_process_channel_grad( vGradMix, vColor, vGBCamDistCh2, vNormal, vUV2, TexCh1, vFXB, vOutlineMult, vOutlineCutoff.y, (1.0 - vAlpha1 * GB_STRENGTH_CH1 * GB_FIRST_LAYER_PRIORITY) * GB_STRENGTH_CH2, vGBDX, vGBDY );
+			vColor = lerp( vColor, vGradMix, vGBOpacity * vFXB.y );
+		}
+	#else
 		float vAlpha1 = gradient_border_process_channel( vGradMix, vColor, vGBCamDistCh1, vNormal, vUV, TexCh1, TexCh2, vOutlineMult, vOutlineCutoff.x, GB_STRENGTH_CH1 );
 		// Now mix, the resultat with background
 		float TranspA = tex2D( TexCh2, vUV ).g;		
@@ -1020,6 +1147,7 @@ PixelShader =
 		float vAlpha2 = gradient_border_process_channel( vGradMix, vColor, vGBCamDistCh2, vNormal, vUV2, TexCh1, TexCh2, vOutlineMult, vOutlineCutoff.y, (1.0 - vAlpha1 * GB_STRENGTH_CH1 * GB_FIRST_LAYER_PRIORITY) * GB_STRENGTH_CH2 );
 		float TranspB = tex2D( TexCh2, vUV2 ).g;
 		vColor = lerp( vColor, vGradMix, ( GB_OPACITY_NEAR + ( 1.0f - vGBCamDist ) * ( GB_OPACITY_FAR - GB_OPACITY_NEAR ) ) * TranspB );
+	#endif
 		
 	//vColor = GetOverlay( vColor, ToLinear(vGradMix), 0.80);
 

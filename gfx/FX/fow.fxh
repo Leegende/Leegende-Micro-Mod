@@ -61,11 +61,13 @@ PixelShader =
 		float FogHeightFactor = GetHeightFogFactor( WorldPosition + float3(0.0, ExtraHeight, 0.0) );		
 		float IntelFactor = GetIntelFactor( WorldPosition, IntelMapSampler );
 
-		float FOWTransparency = GetFOWTransparency( WorldPosition, NoiseTex );
-		float FOWTransparencyRemapped = lerp(FOW_TRANSPARENCY_MIN, FOW_TRANSPARENCY_MAX, FOWTransparency);
+		// Perf (exact): FOW_TRANSPARENCY_MIN == FOW_TRANSPARENCY_MAX and FOW_COLOR_MIN == FOW_COLOR_MAX
+		// (all 0.0 in this mod), so lerp(MIN, MAX, noise) == MIN for every noise value. The 4 noise
+		// fetches in GetFOWTransparency/GetFOWColor therefore cannot change the result: skip them.
+		float FOWTransparencyRemapped = FOW_TRANSPARENCY_MIN;
 		float FOWExtra = GetExtraFogFactor( WorldPosition, ExtraFOW );
 		
-		float FOWColor = GetFOWColor( WorldPosition, NoiseTex );
+		float FOWColor = FOW_COLOR_MIN;
 		
 		FogColorFactor = FOWColor * FOWTransparencyRemapped;
 		FogAlphaFactor = saturate(ToGamma(saturate(FogHeightFactor * FOWTransparencyRemapped)) + FOWExtra) * IntelFactor * FOWFadeFactor;

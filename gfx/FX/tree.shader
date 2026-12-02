@@ -445,7 +445,6 @@ Effect tree_low_gfx
 {
 	VertexShader = "VertexShader"
 	PixelShader = "PixelShader"
-	Defines = { "LOW_END_GFX" }
 }
 
 Effect tree
