@@ -69,7 +69,7 @@
  MODIFIER_SPECIAL_FORCES_MIN: "£special_forces_unit_cap_texticon  Special Forces Minimum Capacity"
  MODIFIER_SPECIAL_FORCES_NO_SUPPLY_GRACE: "£special_forces_unit_supply_grace_texticon  Special Forces Supply Grace"
  MODIFIER_SPECIAL_FORCES_OUT_OF_SUPPLY_FACTOR: "£supply_penalties_modifier_texticon  Special Forces Non-Combat Out of Supply"
- MODIFIER_SPECIAL_FORCES_DOCTRINE_COST_FACTOR: "land_doctrine_cost_modifier_texticon  Special Forces Doctrine Cost"
+ MODIFIER_SPECIAL_FORCES_DOCTRINE_COST_FACTOR: "£land_doctrine_cost_modifier_texticon  Special Forces Doctrine Cost"
   
  marine_tech: "£marines_unit_texticon  Marines"
  modifier_army_sub_unit_marine_attack_factor: "£marines_unit_offence_texticon  Marines Attack"

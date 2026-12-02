@@ -242,4 +242,4 @@
  #scout_plane: "£scout_plane_equipment_texticon  Scout Plane"
  scout_plane_equipment: "£scout_plane_equipment_texticon  Scout Plane"
  EQUIPMENT_SCOUT_PLANE: "£scout_plane_equipment_texticon  Scout Plane"
- cat_maritime_patrol: "maritime_patrol_bomber_plane_equipment_texticon  Maritime Patrol Plane Models"
+ cat_maritime_patrol: "£maritime_patrol_bomber_plane_equipment_texticon  Maritime Patrol Plane Models"

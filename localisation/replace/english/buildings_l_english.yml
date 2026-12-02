@@ -11,7 +11,7 @@
  air_base_plural: "£air_base_building_texticon  Air Bases"
  
  anti_air_building: "£anti_air_building_texticon  Anti-Air"
- anti_air_building_plural: "anti_air_building_texticon  Anti-Air"
+ anti_air_building_plural: "£anti_air_building_texticon  Anti-Air"
  air_defense_focus_tt:1 "Add maximum £anti_air_building_texticon  §YAnti-Air§! in §YEast Anglia§!, §YSussex§! and §YSouth-West England§!"
  
  radar_station: "£radar_station_building_texticon  Radar Station"
