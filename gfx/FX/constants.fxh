@@ -72,14 +72,14 @@ static const float 	ICE_CAM_MAX 				= 350.0f;
 static const float 	SNOW_START_HEIGHT 			= 0.0f;
 static const float 	SNOW_RIDGE_START_HEIGHT 	= 11.0f;
 static const float 	SNOW_NORMAL_START 			= 0.7f;
-static const float3 SNOW_COLOR 					= float3( 0.46, 0.48, 0.69 );
+static const float3 SNOW_COLOR 					= float3( 0.64, 0.70, 0.80 );
 static const float3 SNOW_WATER_COLOR 			= float3( 0.3, 0.6, 1.0 );
 static const float 	SNOW_CLIFFS 				= 5.0f;
 static const float 	SNOW_SPEC_GLOSS_MULT 		= 0.2f;
 static const float 	SNOW_TILING  				= 0.00f;
 static const float 	SNOW_NOISE_TILING  			= 0.00f;
 static const float 	SNOW_ICE_NOISE_TILING  		= 0.001f;
-static const float 	SNOW_FROST_MIN_EFFECT  		= 0.4f;
+static const float 	SNOW_FROST_MIN_EFFECT  		= 0.34f;
 static const float3 ICE_COLOR 					= float3( 0.5f, 0.6f, 0.9f );
 static const float 	ICE_NOISE_TILING  			= 0.00f; 
 static const float WATER_COLOR_LIGHTNESS = 0.35;
@@ -114,8 +114,8 @@ static const float3 LUMINANCE_VECTOR  			= float3(0.2125f, 0.7154f, 0.0721f);
 // --------------------------------------------------------------
 // ------------------    TREES          -------------------------
 // --------------------------------------------------------------
-static const float 	TREE_SPECULAR = 0.1f;
-static const float 	TREE_ROUGHNESS = 0.6f;
+static const float 	TREE_SPECULAR = 0.06f;
+static const float 	TREE_ROUGHNESS = 0.72f;
 
 // --------------------------------------------------------------
 // ------------------    WATER          -------------------------
@@ -165,7 +165,7 @@ static const float  SHADOW_WEIGHT_MAP    		= 0.7f;
 static const float  SHADOW_WEIGHT_BORDER   		= 0.7f;
 static const float  SHADOW_WEIGHT_WATER   		= 0.5f;
 static const float  SHADOW_WEIGHT_RIVER   		= 0.4f;
-static const float  SHADOW_WEIGHT_TREE   		= 0.7f;
+static const float  SHADOW_WEIGHT_TREE   		= 0.58f;
 
 // LIGHT_SHADOW_DIRECTION_X = -8.0				defines.lua   (reload defines)
 // LIGHT_SHADOW_DIRECTION_Y = -8.0				defines.lua   (reload defines)

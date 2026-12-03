@@ -1,0 +1,115 @@
+particle={
+	name="lightning_storm_file"
+	subsystem={
+		name="lightning_flash"
+		max_amount=4
+		slave_particles=0
+		sort="depth"
+		emitter_type="sphere"
+		sphere_emitter_radius={ 22.000 20.000 }
+		sphere_emitter_yaw={ 0.000 180.000 }
+		sphere_emitter_pitch={ 0.000 0.000 }
+		invert=no
+		trail=no
+		local_space=no
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/cloud.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=180.000
+			y=205.000
+			z=255.000
+			alpha=46.000,flashing
+		}
+		position={
+			x=0.000
+			y=25.000
+			z=30.000
+		}
+		start={ 0.000 4.700 }
+		duration=-1.000
+		emitter_yaw={ 0.000 10.000 }
+		emitter_pitch={ 0.000 10.000 }
+		velocity_pitch={ 0.000 0.000 }
+		velocity_yaw={ 0.000 0.000 }
+		velocity={ 0.000 0.000 }
+		life={ 0.550 0.250 }
+		emission=0.220
+		size={ 38.000 10.000 }
+		rotation={ 0.000 180.000 }
+	}
+	subsystem={
+		name="rain"
+		max_amount=130
+		slave_particles=0
+		emitter_type="sphere"
+		sphere_emitter_radius={ 18.000 17.000 }
+		sphere_emitter_yaw={ 0.000 180.000 }
+		sphere_emitter_pitch={ 0.000 0.000 }
+		invert=no
+		trail=no
+		local_space=no
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/rain.dds"
+			x=2
+			y=2
+			shader="ParticleAlphaBlend"
+		}
+		color={
+			x=185.000
+			y=202.000
+			z=235.000
+			alpha=24.000,smoke_fade
+		}
+		position={
+			x=0.000
+			y=25.000
+			z=30.000
+		}
+		start=0.000
+		duration=-1.000
+		emitter_yaw={ 0.000 0.000 }
+		emitter_pitch={ 0.000 0.000 }
+		velocity_pitch={ -50.000 0.000 }
+		velocity_yaw={ 90.000 0.000 }
+		velocity={ 45.000 0.000 }
+		life={ 0.500 0.100 }
+		emission=210.000
+		size={ 4.800 0.900 }
+		particle_pitch={ 0.000 0.000 }
+		rotation={ -25.000 0.000 }
+	}
+	animation={
+		name="smoke_fade"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.000 0.250 0.350 0.500 1.000 0.800 1.000 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="flashing"
+		start=0.000
+		duration=1.000
+		repeat=no
+		minValue=0.000
+		maxValue=1.000
+		curve={
+			0.000 0.000 0.180 0.850 0.450 0.300 0.720 0.550 1.000 0.000
+		}
+		op="MUL"
+		time="life"
+	}
+}

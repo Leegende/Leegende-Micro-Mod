@@ -336,12 +336,13 @@ PixelShader =
 		float vSnow = saturate( saturate( vTransp - ( 1.0f - vIsSnow ) ) * 5.0f );
 		float vFrost = saturate( saturate( vTransp + 0.5f ) - ( 1.0f - vIsSnow ) );
 
-		float vOpacity = cam_distance( SNOW_CAM_MIN, SNOW_CAM_MAX );
-		vOpacity = SNOW_OPACITY_MIN + vOpacity * ( SNOW_OPACITY_MAX - SNOW_OPACITY_MIN );
+		float vCamDist = cam_distance( SNOW_CAM_MIN, SNOW_CAM_MAX );
+		float vOpacity = SNOW_OPACITY_MIN + vCamDist * ( SNOW_OPACITY_MAX - SNOW_OPACITY_MIN );
 
 		float vSnowAlpha = saturate( ( saturate( vSnow + vFrost ) * vSnowFade * vNormalFade * saturate(vIsSnow * 2.25) * vOpacity ) );
 		float vMinSnow = smoothstep( 0.0f, 1.0f, vIsSnow );
-		vColor = lerp( vColor, vSnowTexture.a * SNOW_COLOR, vSnowAlphaOut * saturate( vSnowAlpha + ( SNOW_FROST_MIN_EFFECT * vMinSnow ) ) );
+		float vFrostEffect = SNOW_FROST_MIN_EFFECT * lerp( 0.70f, 1.0f, vCamDist ) * vMinSnow;
+		vColor = lerp( vColor, vSnowTexture.a * SNOW_COLOR, vSnowAlphaOut * saturate( vSnowAlpha + vFrostEffect ) );
 
 		float3 vSnowNormal = normalize( vSnowTexture.rbg - 0.5f );
 		vSnowNormal = normalize( RotateVectorByVector( vSnowNormal, vNormal ) );

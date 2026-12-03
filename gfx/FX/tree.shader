@@ -205,8 +205,11 @@ VertexShader =
 			float vSummedRandom = v.vUV1.x + vRandom;
 			vSummedRandom = vSummedRandom >= 1.0f ? vSummedRandom - 1.0f : vSummedRandom;
 			
-			float vHeightScaleFactor = 0.75f + vSummedRandom * 0.5f;
+			float vHeightScaleFactor = 0.78f + vSummedRandom * 0.44f;
+			float vWidthRandom = frac( vSummedRandom * 1.73f + 0.37f );
+			float vWidthScaleFactor = 0.90f + vWidthRandom * 0.22f;
 			Out.vPosition = float4( v.vPosition.xyz, 1.0 );
+			Out.vPosition.xz *= vWidthScaleFactor;
 			Out.vPosition.y *= vHeightScaleFactor;
 		
 			float randSin = sin( v.vPos_YRot.w );
@@ -218,6 +221,14 @@ VertexShader =
 		
 			Out.vPosition.y += Out.vPosition.x * v.vSlopes.x + Out.vPosition.z * v.vSlopes.y;
 			Out.vPosition.xyz += v.vPos_YRot.xyz;
+
+			float vCrownWeight = saturate( v.vPosition.y / 1.65f );
+			vCrownWeight *= vCrownWeight;
+			float vWindPhase = v.vPos_YRot.x * 0.21f + v.vPos_YRot.z * 0.17f + v.vPosition.x * 0.45f + v.vPosition.z * 0.38f;
+			float vSwayPrimary = sin( vGlobalTime * 0.85f + vWindPhase );
+			float vSwayGust = cos( vGlobalTime * 0.45f + vWindPhase * 0.65f );
+			Out.vPosition.x += ( vSwayPrimary * 0.032f + vSwayGust * 0.014f ) * vCrownWeight;
+			Out.vPosition.z += ( vSwayGust * 0.024f - vSwayPrimary * 0.012f ) * vCrownWeight;
 			
 			Out.vPos = Out.vPosition.xyz;
 		
@@ -268,8 +279,11 @@ VertexShader =
 			float vSummedRandom = v.vUV1.x + vRandom;
 			vSummedRandom = vSummedRandom >= 1.0f ? vSummedRandom - 1.0f : vSummedRandom;
 			
-			float vHeightScaleFactor = 0.75f + vSummedRandom * 0.5f;
+			float vHeightScaleFactor = 0.78f + vSummedRandom * 0.44f;
+			float vWidthRandom = frac( vSummedRandom * 1.73f + 0.37f );
+			float vWidthScaleFactor = 0.90f + vWidthRandom * 0.22f;
 			Out.vPosition = float4( v.vPosition.xyz, 1.0f );
+			Out.vPosition.xz *= vWidthScaleFactor;
 			Out.vPosition.y *= vHeightScaleFactor;
 		
 			float randSin = sin( v.vPos_YRot.w );
@@ -281,6 +295,14 @@ VertexShader =
 		
 			Out.vPosition.y += Out.vPosition.x * v.vSlopes.x + Out.vPosition.z * v.vSlopes.y;
 			Out.vPosition.xyz += v.vPos_YRot.xyz;
+
+			float vCrownWeight = saturate( v.vPosition.y / 1.65f );
+			vCrownWeight *= vCrownWeight;
+			float vWindPhase = v.vPos_YRot.x * 0.21f + v.vPos_YRot.z * 0.17f + v.vPosition.x * 0.45f + v.vPosition.z * 0.38f;
+			float vSwayPrimary = sin( vGlobalTime * 0.85f + vWindPhase );
+			float vSwayGust = cos( vGlobalTime * 0.45f + vWindPhase * 0.65f );
+			Out.vPosition.x += ( vSwayPrimary * 0.032f + vSwayGust * 0.014f ) * vCrownWeight;
+			Out.vPosition.z += ( vSwayGust * 0.024f - vSwayPrimary * 0.012f ) * vCrownWeight;
 		
 			Out.vPos = Out.vPosition.xyz;
 		
@@ -307,22 +329,26 @@ PixelShader =
 
 	MainCode PixelShader
 	[[	
-		float3 ApplySnowTree( float3 vColor, float3 vPos, inout float3 vNormal, float4 vFoWColor, out float vSnowAlpha )
+		float3 ApplySnowTree( float3 vColor, float3 vPos, inout float3 vNormal, float4 vFoWColor, float vCrownHeight, out float vSnowAlpha )
 		{
+			vNormal = normalize( vNormal );
 			float vIsSnow = GetSnow( vFoWColor );
 			if ( vIsSnow <= 0.0f )
 			{
-				vNormal = normalize( vNormal );
 				vSnowAlpha = 0.0f;
 				return vColor;
 			}
-			float vSnowAmount = saturate( vIsSnow * 1.75f );
+			float vSnowAmount = saturate( vIsSnow * 1.65f );
 			float vNormalUp = saturate( vNormal.y );
-			float vCoverage = saturate( vSnowAmount * ( vNormalUp * 0.75f + 0.25f ) );
-			float3 vTreeSnowColor = float3( 0.91f, 0.93f, 0.96f );
-			vColor = lerp( vColor, vTreeSnowColor, vCoverage * 0.85f );
-			vNormal = normalize( lerp( vNormal, float3( 0.0f, 1.0f, 0.0f ), vCoverage * 0.4f ) );
-			vSnowAlpha = vCoverage;
+			vNormalUp *= sqrt( vNormalUp );
+			float vHeightMask = 0.30f + 0.70f * vCrownHeight;
+			float vCamSnowFade = lerp( 0.72f, 1.0f, cam_distance( 60.0f, 260.0f ) );
+			float vCoverage = saturate( vSnowAmount * ( vNormalUp * 0.78f + 0.22f ) * vHeightMask ) * vCamSnowFade;
+			float3 vTreeSnowColor = float3( 0.78f, 0.83f, 0.90f );
+			float vSnowBlend = vCoverage * 0.68f;
+			vColor = lerp( vColor, vTreeSnowColor, vSnowBlend );
+			vNormal = normalize( lerp( vNormal, float3( 0.0f, 1.0f, 0.0f ), vCoverage * 0.35f ) );
+			vSnowAlpha = vSnowBlend;
 			return vColor;
 		}
 		
@@ -334,15 +360,26 @@ PixelShader =
 			
 			
 			float2 uv = float2( ( ( In.vPos.x+0.5f ) / MAP_SIZE_X ), ( ( In.vPos.z+0.5f-MAP_SIZE_Y ) / -MAP_SIZE_Y )); 
-			
-			float3 vColor = GetOverlay( vDiffuseColor.rgb, tex2D( TintMap, In.vTexCoord0_TintUV.zw ).rgb, 0.5f );	
+			float vCrownHeight = saturate( In.vPrePos_vSeasonColumn.y / 1.65f );
+
+			float3 vTintGamma = ToGamma( max( tex2D( TintMap, In.vTexCoord0_TintUV.zw ).rgb, vec3( 0.0001f ) ) );
+			vTintGamma = saturate( vTintGamma * float3( 1.32f, 1.46f, 1.18f ) + float3( 0.03f, 0.05f, 0.02f ) );
+			float3 vColor = GetOverlay( vDiffuseColor.rgb, ToLinear( vTintGamma ), 0.48f );	
 			
 			float3 vSeasonColorMap = lerp( tex2D( ColorMap, uv), tex2D( ColorMapSecond, uv), vSeasonLerp ).rgb;	
 		
-			vColor = GetOverlay( vColor, vSeasonColorMap, 0.25f );
+			vColor = GetOverlay( vColor, saturate( vSeasonColorMap * 1.28f ), 0.25f );
+
+			vColor = pow( max( vColor, vec3( 0.0001f ) ), vec3( 0.90f ) ) * float3( 1.04f, 1.18f, 0.96f );
 			
 			float vSeasonTreeFade = saturate( saturate( (In.vPos.z/MAP_SIZE_Y) - TREE_SEASON_MIN )*TREE_SEASON_FADE_TWEAK );
-			vColor += saturate( tex2D( SeasonMap, float2( In.vPrePos_vSeasonColumn.w, In.vTexCoord0_TintUV.w ) ).rgb-0.5f ) * vSeasonTreeFade;
+			float3 vSeasonDelta = tex2D( SeasonMap, float2( In.vPrePos_vSeasonColumn.w, In.vTexCoord0_TintUV.w ) ).rgb - 0.5f;
+			vColor *= saturate( vec3( 1.0f ) + vSeasonDelta * float3( 2.0f, 1.5f, 1.4f ) * vSeasonTreeFade );
+			vColor += max( vSeasonDelta, vec3( 0.0f ) ) * ( float3( 0.35f, 0.20f, 0.10f ) * vSeasonTreeFade );
+			float vAutumnWarmth = saturate( ( vSeasonDelta.r - vSeasonDelta.g ) * 4.5f ) * vSeasonTreeFade;
+			vColor = lerp( vColor, vColor * float3( 1.75f, 0.84f, 0.44f ), vAutumnWarmth * 0.65f );
+
+			vColor *= lerp( 0.78f, 1.14f, vCrownHeight );
 		
 			float3 vNormalSample = normalize( tex2D( NormalMap, In.vTexCoord0_TintUV.xy  ).rgb - 0.5f );
 			float3x3 TBN = Create3x3( normalize( In.vTangent ), normalize( In.vBitangent ), normalize( In.vNormal ) );
@@ -350,15 +387,15 @@ PixelShader =
 			
 			float vSnowAlpha = 0;
 			float4 vFoWColor = GetMudSnowColor( In.vPos, SnowMudData );
-			vColor = ApplySnowTree( vColor, In.vPos, vNormal, vFoWColor, vSnowAlpha );
+			vColor = ApplySnowTree( vColor, In.vPos, vNormal, vFoWColor, vCrownHeight, vSnowAlpha );
 
 			float vBloomAlpha = 0.0f;
 			gradient_border_apply( vColor.rgb, vNormal, uv, GradientBorderChannel1, GradientBorderChannel2, 1.0f, vGBCamDistOverride_GBOutlineCutoff.zw, vGBCamDistOverride_GBOutlineCutoff.xy, vBloomAlpha );
 
 			secondary_color_mask( vColor.rgb, vNormal, uv, ProvinceSecondaryColorMap, vBloomAlpha );			
 
-			float vSpecular 	= lerp( TREE_SPECULAR, 0.4f, vSnowAlpha );
-			float vRoughness 	= lerp( TREE_ROUGHNESS, 0.6f, vSnowAlpha );
+			float vSpecular 	= lerp( TREE_SPECULAR, 0.22f, vSnowAlpha );
+			float vRoughness 	= lerp( TREE_ROUGHNESS, 0.62f, vSnowAlpha );
 			float3 vPos = In.vPos.xyz;
 		
 			float3 vToCamDir = normalize(vCamPos - vPos);
@@ -385,6 +422,9 @@ PixelShader =
 			float vNightFactor = DayNightFactor( vGlobalNormal );
 
 			CalculateSunLightCached(lightingProperties, fShadowTerm, vGlobalNormal, vNightFactor, diffuseLight, specularLight);
+
+			float vTranslucency = vCrownHeight * saturate( vNormal.y * 0.5f + 0.5f ) * ( 1.0f - vSnowAlpha ) * ( 1.0f - vNightFactor ) * fShadowTerm;
+			diffuseLight += float3( 0.14f, 0.17f, 0.05f ) * vTranslucency;
 
 		#ifndef LOW_END_GFX
 			CalculatePointLights(lightingProperties, LightDataMap, LightIndexMap, diffuseLight, specularLight);
