@@ -11,18 +11,18 @@ particle={
 		invert=no
 		trail=no
 		local_space=no
-		billboard=no
+		billboard=yes
 		texture={
 			file="gfx/particles/cloud.dds"
 			x=1
 			y=1
-			shader="ParticleAlphaBlendNoBillboard"
+			shader="ParticleAdditiveNoBillboard"
 		}
 		color={
-			x=155.000
-			y=172.000
-			z=198.000
-			alpha=14.000,smoke_fade
+			x=135.000
+			y=148.000
+			z=170.000
+			alpha=10.000,smoke_fade
 		}
 		position={
 			x=0.000

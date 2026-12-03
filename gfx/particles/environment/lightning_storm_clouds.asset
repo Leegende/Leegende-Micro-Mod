@@ -17,13 +17,13 @@ particle={
 			file="gfx/particles/cloud.dds"
 			x=1
 			y=1
-			shader="ParticleAlphaBlend"
+			shader="ParticleAdditive"
 		}
 		color={
-			x=96.000
-			y=108.000
-			z=128.000
-			alpha=22.000,cloud_fade
+			x=110.000
+			y=122.000
+			z=145.000
+			alpha=10.000,cloud_fade
 		}
 		position={
 			x=0.000

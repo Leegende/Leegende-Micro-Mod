@@ -240,6 +240,7 @@ Effect ParticleAlphaBlend
 {
 	VertexShader = "VertexSimpleParticle"
 	PixelShader = "PixelSimpleParticle"
+	BlendState = "BlendState"
 	Defines = { "FOG" }
 }
 
@@ -262,6 +263,7 @@ Effect ParticleAlphaBlendNoBillboard
 {
 	VertexShader = "VertexSimpleParticle"
 	PixelShader = "PixelSimpleParticle"
+	BlendState = "BlendState"
 	RasterizerState = "RasterizerStateNoCulling"
 	Defines = { "NO_BILLBOARD" "FOG" }
 }

@@ -221,14 +221,6 @@ VertexShader =
 		
 			Out.vPosition.y += Out.vPosition.x * v.vSlopes.x + Out.vPosition.z * v.vSlopes.y;
 			Out.vPosition.xyz += v.vPos_YRot.xyz;
-
-			float vCrownWeight = saturate( v.vPosition.y / 1.65f );
-			vCrownWeight *= vCrownWeight;
-			float vWindPhase = v.vPos_YRot.x * 0.21f + v.vPos_YRot.z * 0.17f + v.vPosition.x * 0.45f + v.vPosition.z * 0.38f;
-			float vSwayPrimary = sin( vGlobalTime * 0.85f + vWindPhase );
-			float vSwayGust = cos( vGlobalTime * 0.45f + vWindPhase * 0.65f );
-			Out.vPosition.x += ( vSwayPrimary * 0.032f + vSwayGust * 0.014f ) * vCrownWeight;
-			Out.vPosition.z += ( vSwayGust * 0.024f - vSwayPrimary * 0.012f ) * vCrownWeight;
 			
 			Out.vPos = Out.vPosition.xyz;
 		
@@ -295,14 +287,6 @@ VertexShader =
 		
 			Out.vPosition.y += Out.vPosition.x * v.vSlopes.x + Out.vPosition.z * v.vSlopes.y;
 			Out.vPosition.xyz += v.vPos_YRot.xyz;
-
-			float vCrownWeight = saturate( v.vPosition.y / 1.65f );
-			vCrownWeight *= vCrownWeight;
-			float vWindPhase = v.vPos_YRot.x * 0.21f + v.vPos_YRot.z * 0.17f + v.vPosition.x * 0.45f + v.vPosition.z * 0.38f;
-			float vSwayPrimary = sin( vGlobalTime * 0.85f + vWindPhase );
-			float vSwayGust = cos( vGlobalTime * 0.45f + vWindPhase * 0.65f );
-			Out.vPosition.x += ( vSwayPrimary * 0.032f + vSwayGust * 0.014f ) * vCrownWeight;
-			Out.vPosition.z += ( vSwayGust * 0.024f - vSwayPrimary * 0.012f ) * vCrownWeight;
 		
 			Out.vPos = Out.vPosition.xyz;
 		
