@@ -92,7 +92,7 @@ guiTypes = {
 		orientation = center
 		size = {width=975 height=816}
 		moveable = yes
-		fade_time = 0
+		fade_time = 20
 		fade_type = linear
 
 		background = {
