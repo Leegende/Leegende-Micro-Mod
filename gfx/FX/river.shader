@@ -307,13 +307,16 @@ PixelShader =
 			SampleWater( Input.vUV, vUVMultipliers, vTimeDirectionSeasonLerp.x * vTimeDirectionSeasonLerp.y * 0.05f, vTimeMultipliers, B, M, waterNormal, LeanTexture1, LeanTexture2 );
 			
 			float3 vToCamDir = normalize( vCamPos - Input.vPrePos_Fade.xyz );
-			float3 H = normalize( vToCamDir.xzy + float3( 0.0f, 0.0f, -1.0f ) );
-			float2 HWave = H.xy/H.z - B;
+			float3 Hraw = vToCamDir.xzy + float3( 0.0f, 0.0f, -1.0f );
+			float Hlen2 = dot( Hraw, Hraw );
+			float3 H = ( Hlen2 > 1e-8f ) ? ( Hraw * rsqrt( Hlen2 ) ) : float3( 0.0f, 0.0f, -1.0f );
+			float Hz = ( abs( H.z ) > 1e-4f ) ? H.z : -1e-4f;
+			float2 HWave = H.xy / Hz - B;
 		
 			float3 sigma = M - float3( B*B, B.x*B.y);
 			float det = sigma.x*sigma.y - sigma.z*sigma.z;
 			float e = HWave.x*HWave.x*sigma.y + HWave.y*HWave.y*sigma.x - 2*HWave.x*HWave.y*sigma.z;
-			float spec = (det <= 0) ? 0.0f : exp( -0.5f*e/det ) / sqrt(det);
+			float spec = ( det <= 1e-6f ) ? 0.0f : min( exp( -0.5f * max( e, 0.0f ) / det ) / sqrt( det ), 5.0f );
 		
 			float3 normal = waterNormal;
 		

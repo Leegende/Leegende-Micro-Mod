@@ -60,9 +60,9 @@ Code
 	{
 		float3 zaxis = v1; //normal
 		float3 xaxis = cross( zaxis, float3( 0, 0, 1 ) ); //tangent
-		xaxis = normalize( xaxis );
-		float3 yaxis = cross( xaxis, zaxis ); //bitangent
-		yaxis = normalize( yaxis );
+		float xlen2 = dot( xaxis, xaxis );
+		xaxis = ( xlen2 > 1e-8f ) ? ( xaxis * rsqrt( xlen2 ) ) : float3( 1.0f, 0.0f, 0.0f );
+		float3 yaxis = normalize( cross( xaxis, zaxis ) ); //bitangent
 		return xaxis * v2.x + zaxis * v2.y + yaxis * v2.z;
 	}
 
@@ -595,7 +595,7 @@ PixelShader =
 		float3 H = normalize( vToCamDir + -vLightDirIn );
 		float NdotH = saturate( dot( H, vNormal ) );
 		float NdotL = saturate( dot( -vLightDirIn, vNormal ) );
-		return FresnelSchlick( vMaterialSpecularColor * SPECULAR_MULTIPLIER, -vLightDirIn, H) * ((vSpecularPower + 2) / 8 ) * saturate( pow( NdotH, vSpecularPower ) ) * NdotL * vLightColor;
+		return FresnelSchlick( vMaterialSpecularColor * SPECULAR_MULTIPLIER, -vLightDirIn, H) * ((vSpecularPower + 2) / 8 ) * saturate( pow( max( NdotH, 1e-6f ), max( vSpecularPower, 0.0f ) ) ) * NdotL * vLightColor;
 	}
 
 	float3 CalculatePBRSpecularPower( float3 vPos, float3 vNormal, float3 vMaterialSpecularColor, float vSpecularPower, float3 vLightColor, float3 vLightDirIn )
@@ -614,9 +614,9 @@ PixelShader =
 		float3 lightdir = aProperties._WorldSpacePos - aPointlight._Position;
 		float lightdist = length(lightdir);
 		
-		float vLightIntensity = saturate((aPointlight._Radius - lightdist) / aPointlight._Falloff);
+		float vLightIntensity = saturate((aPointlight._Radius - lightdist) / max(aPointlight._Falloff, 0.0001f));
 
-		if (vLightIntensity > 0)
+		if (vLightIntensity > 0 && lightdist > 0.0001f)
 		{
 			lightdir /= lightdist;
 			aDiffuseLightOut += CalculateLight(aProperties._Normal, lightdir, aPointlight._Color * vLightIntensity);
@@ -645,7 +645,7 @@ PixelShader =
 		float NdotH = saturate(dot(aProperties._Normal, H));
 
 		float normalization = (aProperties._NonLinearGlossiness + 2.0) / 8.0;
-		float3 specColor = normalization * pow(NdotH, aProperties._NonLinearGlossiness) * FresnelSchlick(aProperties._SpecularColor, aToLightDir, H);
+		float3 specColor = normalization * pow(max(NdotH, 1e-6f), aProperties._NonLinearGlossiness) * FresnelSchlick(aProperties._SpecularColor, aToLightDir, H);
 		
 		aDiffuseLightOut = aLightColor * NdotL;
 		aSpecularLightOut = specColor * aLightColor * NdotL;
@@ -657,8 +657,8 @@ PixelShader =
 		float3 posToLight = aPointlight._Position - aProperties._WorldSpacePos;
 		float lightDistance = length(posToLight);
 		
-		float lightIntensity = saturate((aPointlight._Radius - lightDistance) / aPointlight._Falloff);
-		if (lightIntensity > 0)
+		float lightIntensity = saturate((aPointlight._Radius - lightDistance) / max(aPointlight._Falloff, 0.0001f));
+		if (lightIntensity > 0 && lightDistance > 0.0001f)
 		{
 			float3 toLightDir = posToLight / lightDistance;
 			float3 diffLight;
@@ -839,8 +839,8 @@ PixelShader =
 	{
 		float3 lightdir = aProperties._WorldSpacePos - aPointlight._Position;
 		float lightdist = length(lightdir);
-		float vLightIntensity = saturate((aPointlight._Radius - lightdist) / aPointlight._Falloff);
-		if (vLightIntensity > 0)
+		float vLightIntensity = saturate((aPointlight._Radius - lightdist) / max(aPointlight._Falloff, 0.0001f));
+		if (vLightIntensity > 0 && lightdist > 0.0001f)
 		{
 			lightdir /= lightdist;
 			aDiffuseLightOut += CalculateLight(aProperties._Normal, lightdir, aPointlight._Color * vLightIntensity);

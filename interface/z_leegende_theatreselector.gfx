@@ -6,6 +6,12 @@ spriteTypes = {
 	}
 
 	spriteType = {
+		name = "GFX_theatre_naval_control_panel"
+		texturefile = "gfx/interface/theater/theatre_naval_control_panel.dds"
+		noOfFrames = 3
+	}
+
+	spriteType = {
 		name = "GFX_theatre_dropdown_middle"
 		texturefile = "gfx/interface/theater/theatre_dropdown_middle.dds"
 		noOfFrames = 4
@@ -26,5 +32,15 @@ spriteTypes = {
 		name = "GFX_theater_group_bg"
 		texturefile = "gfx/interface/theater/theater_group_bg.dds"
 		noOfFrames = 5
+	}
+
+	spriteType = {
+		name = "GFX_theater_group_assign_btn"
+		texturefile = "gfx/interface/theater/theater_group_assign_btn.dds"
+	}
+
+	spriteType = {
+		name = "GFX_theater_group_settings_btn"
+		texturefile = "gfx/interface/theater/theater_group_settings_btn.dds"
 	}
 }

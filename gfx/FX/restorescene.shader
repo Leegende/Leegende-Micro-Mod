@@ -135,12 +135,12 @@ PixelShader =
 		float3 Exposure(float3 inColor)
 		{
 		#ifdef ADJUSTED_EXPOSURE
-			float AverageLuminance = tex2Dlod0(AverageLuminanceTexture, vec2(0.5)).r; 
+			float AverageLuminance = max( tex2Dlod0(AverageLuminanceTexture, vec2(0.5)).r, 0.0001f );
 			return inColor * (MiddleGrey / AverageLuminance);
 		#endif
 		
 		#ifdef AUTO_KEY_ADJUSTED_EXPOSURE
-			float AverageLuminance = tex2Dlod0(AverageLuminanceTexture, vec2(0.5)).r;
+			float AverageLuminance = max( tex2Dlod0(AverageLuminanceTexture, vec2(0.5)).r, 0.0001f );
 			float AutoKey = 1.13 - (2.0 / (2.0 + log10(AverageLuminance + 1.0)));
 			return inColor * (AutoKey / AverageLuminance);
 		#endif
@@ -173,7 +173,7 @@ PixelShader =
 		{
 		#ifdef REINHARD
 			float3 retColor = inColor / (1.0 + inColor);
-			retColor = pow(retColor, vec3(1.0 / 2.2);
+			retColor = pow( max( retColor, vec3( 0.0f ) ), vec3( 1.0 / 2.2 ) );
 			return retColor;
 		#endif
 		
@@ -181,9 +181,9 @@ PixelShader =
 			float Luminance = dot(inColor, LUMINANCE_VECTOR);
 			float LDRLuminance = (Luminance * (1.0 + (Luminance / LumWhite2))) / (1.0 + Luminance);
 		
-			float vScale = LDRLuminance / Luminance;
+			float vScale = LDRLuminance / max( Luminance, 0.0001f );
 			//return LDRLuminance.xxx;
-			return pow(inColor * vScale, vec3(1.0 / 2.2);
+			return pow( max( inColor * vScale, vec3( 0.0f ) ), vec3( 1.0 / 2.2 ) );
 		#endif
 		
 		#ifdef FILMIC
@@ -197,7 +197,7 @@ PixelShader =
 			
 			float3 curr = Uncharted2Tonemap(ExposureBias * inColor);
 			float3 color = curr * UNCHARTED_INV_WHITE;
-			color = pow(color, vec3(1.0 / 2.2));
+			color = pow( max( color, vec3( 0.0f ) ), vec3( 1.0 / 2.2 ) );
 			return color;
 		#endif
 		}

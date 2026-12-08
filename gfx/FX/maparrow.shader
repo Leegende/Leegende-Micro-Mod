@@ -307,9 +307,9 @@ PixelShader =
 		// Blend normals
 		float3 zaxis = normal; //normal
 		float3 xaxis = cross( zaxis, float3( 0, 0, 1 ) ); //tangent
-		xaxis = normalize( xaxis );
-		float3 yaxis = cross( xaxis, zaxis ); //bitangent
-		yaxis = normalize( yaxis );
+		float xlen2 = dot( xaxis, xaxis );
+		xaxis = ( xlen2 > 1e-8f ) ? ( xaxis * rsqrt( xlen2 ) ) : float3( 1.0f, 0.0f, 0.0f );
+		float3 yaxis = normalize( cross( xaxis, zaxis ) ); //bitangent
 		normal = xaxis * terrain_normal.x + zaxis * terrain_normal.y + yaxis * terrain_normal.z;
 		return normal;
 	#endif
