@@ -70,7 +70,7 @@
  nuclear_facility_plural: "£nuclear_facility_building_texticon  Nuklearforschungsstandorte"
  
  air_facility: "£air_facility_building_texticon  Standort für Aerodynamik und Luftfahrt"
- air_facility_plural: "£ari_facility_building_texticon  Standorte für Aerodynamik und Luftfahrt"
+ air_facility_plural: "£air_facility_building_texticon  Standorte für Aerodynamik und Luftfahrt"
  
  land_facility: "£land_facility_building_texticon  Standort für Landkriegsführung"
  land_facility_plural: "£land_facility_building_texticon  Standorte für die Landkriegsführung"
@@ -84,7 +84,7 @@
  stronghold_network_plural: "£stronghold_network_building_texticon  Befestigungsnetzwerke"
  
  mega_gun_emplacement: "£mega_gun_building_texticon  Großkaliberwaffe (Mehrfachladung)"
- mega_gun_emplacement_plural: "£mega_gu_building_texticon  Großkaliberwaffen (Mehrfachladung)"
+ mega_gun_emplacement_plural: "£mega_gun_building_texticon  Großkaliberwaffen (Mehrfachladung)"
  
  nuclear_reactor: "£nuclear_reactor_building_texticon  Atomreaktor"
  nuclear_reactor_plural: "£nuclear_reactor_building_texticon  Atomreaktoren"

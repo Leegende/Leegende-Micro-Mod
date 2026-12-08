@@ -69,11 +69,11 @@ NDefines_Graphics.NGraphics.RAILWAY_MAP_ARROW_COLOR_HIGHLIGHTED = { 1.0, 0.95, 0
 NDefines_Graphics.NGraphics.RAILWAY_MAP_ARROW_COLOR_DAMAGED = { 1.0, 0.45, 0.15, 1.0 }
 NDefines_Graphics.NGraphics.RAILWAY_MAP_ARROW_COLOR_ONCOOLDOWN = { 0.72, 0.72, 0.78, 1.0 }
 
-NDefines_Graphics.NGraphics.MAX_NUMBER_OF_TEXTURES = 30000
-NDefines_Graphics.NGraphics.MAX_MESHES_LOADED_PER_FRAME = 45
+NDefines_Graphics.NGraphics.MAX_NUMBER_OF_TEXTURES = 100000
+NDefines_Graphics.NGraphics.MAX_MESHES_LOADED_PER_FRAME = 15
 
-NDefines_Graphics.NGraphics.DRAW_MAP_OBJECTS_CUTOFF = 1800.0
-NDefines_Graphics.NGraphics.DRAW_REFRACTIONS_CUTOFF = 450.0
+NDefines_Graphics.NGraphics.DRAW_MAP_OBJECTS_CUTOFF = 650.0
+NDefines_Graphics.NGraphics.DRAW_REFRACTIONS_CUTOFF = 0.0
 NDefines_Graphics.NGraphics.MAP_BUILDINGS_SHRINK_DISTANCE = 360
 NDefines_Graphics.NGraphics.CITY_SPRAWL_SHRINK_DISTANCE = 320.0
 NDefines_Graphics.NGraphics.WEATHER_DISTANCE_CUTOFF = 1050
@@ -85,10 +85,10 @@ NDefines_Graphics.NGraphics.WEATHER_PLAYBACK_RATE = 0.22
 NDefines_Graphics.NGraphics.TREE_FADE_NEAR = 300.0
 NDefines_Graphics.NGraphics.TREE_FADE_FAR = 450.0
 
-NDefines_Graphics.NGraphics.DRAW_SHADOWS_CUTOFF = 650
-NDefines_Graphics.NGraphics.DRAW_SHADOWS_FADE_LENGTH = 140
-NDefines_Graphics.NGraphics.DRAW_FOW_CUTOFF = 700
-NDefines_Graphics.NGraphics.DRAW_FOW_FADE_LENGTH = 250
+NDefines_Graphics.NGraphics.DRAW_SHADOWS_CUTOFF = 400
+NDefines_Graphics.NGraphics.DRAW_SHADOWS_FADE_LENGTH = 100
+NDefines_Graphics.NGraphics.DRAW_FOW_CUTOFF = 450
+NDefines_Graphics.NGraphics.DRAW_FOW_FADE_LENGTH = 150
 NDefines_Graphics.NGraphics.LIGHT_HDR_RANGE = 1.0
 NDefines_Graphics.NGraphics.CUBEMAP_INTENSITY = 1.0
 NDefines_Graphics.NGraphics.BLOOM_WIDTH = 0
@@ -153,15 +153,14 @@ NDefines_Graphics.NInterface.DRAG_AND_DROP_SCROLLING_SENSITIVITY = 14.0
 NDefines_Graphics.NMapMode.RADAR_ROTATION_SPEED = 0.0
 NDefines_Graphics.NMapMode.AIR_RANGE_INDICATOR_ROTATION_SPEED = 0.0000
 NDefines_Graphics.NGraphics.DIRECTION_POINTER_INTERPOLATION_SPEED = 0.28
-NDefines_Graphics.NGraphics.CAMERA_INTERPOLATION_SPEED = 0.20
 NDefines_Graphics.NGraphics.CAMERA_ZOOM_SPEED_DISTANCE_MULT = 20
 NDefines_Graphics.NGraphics.CAMERA_ZOOM_SPEED = 50
 NDefines_Graphics.NGraphics.CAMERA_ZOOM_KEY_SCALE = 0.02
 
 NDefines_Graphics.NGraphics.MIN_TRAIN_WAGON_COUNT = 1
 NDefines_Graphics.NGraphics.MAX_TRAIN_WAGON_COUNT = 1
-NDefines_Graphics.NGraphics.TUNNELBANA_TIMETABLE = { 999999999, 999999999 }
-NDefines_Graphics.NGraphics.TRAIN_MAP_SPEED = 0.0
+NDefines_Graphics.NGraphics.TUNNELBANA_TIMETABLE = { 60000000, 90000000 }
+NDefines_Graphics.NGraphics.TRAIN_MAP_SPEED = 3.0
 
 NDefines_Graphics.NMapMode.SUPPLY_MAP_MODE_REACH_COLOR = {
     0.0,   0.45, 0.00, 0.20, 1.0,
@@ -175,69 +174,13 @@ NDefines_Graphics.NMapMode.SUPPLY_MAP_MODE_REACH_COLOR = {
 }
 
 NDefines_Graphics.NGraphics.COMMANDGROUP_PRESET_COLORS_HSV = {
-    0.0 / 360.0, 0.00, 0.00,
-    0.0 / 360.0, 0.00, 1.00,
-    0.0 / 360.0, 0.98, 0.96,
-    25.0 / 360.0, 0.98, 0.98,
-    54.0 / 360.0, 0.98, 0.98,
-    125.0 / 360.0, 0.92, 0.86,
-    180.0 / 360.0, 0.95, 0.92,
-    228.0 / 360.0, 0.92, 0.95,
-    275.0 / 360.0, 0.92, 0.95,
-    320.0 / 360.0, 0.95, 0.95,
-
-    0.0 / 360.0, 0.00, 0.18,
-    0.0 / 360.0, 0.00, 0.95,
-    0.0 / 360.0, 0.45, 0.98,
-    25.0 / 360.0, 0.45, 0.99,
-    54.0 / 360.0, 0.42, 0.99,
-    125.0 / 360.0, 0.42, 0.96,
-    180.0 / 360.0, 0.42, 0.98,
-    212.0 / 360.0, 0.45, 0.99,
-    275.0 / 360.0, 0.45, 0.98,
-    325.0 / 360.0, 0.45, 0.98,
-
-    0.0 / 360.0, 0.00, 0.32,
-    0.0 / 360.0, 0.00, 0.85,
-    0.0 / 360.0, 0.78, 0.85,
-    25.0 / 360.0, 0.78, 0.90,
-    52.0 / 360.0, 0.78, 0.92,
-    125.0 / 360.0, 0.75, 0.78,
-    180.0 / 360.0, 0.75, 0.82,
-    225.0 / 360.0, 0.75, 0.85,
-    275.0 / 360.0, 0.75, 0.85,
-    320.0 / 360.0, 0.75, 0.88,
-
-    215.0 / 360.0, 0.12, 0.45,
-    0.0 / 360.0, 0.00, 0.75,
-    350.0 / 360.0, 0.92, 0.88,
-    30.0 / 360.0, 0.95, 0.92,
-    48.0 / 360.0, 0.92, 0.92,
-    135.0 / 360.0, 0.90, 0.80,
-    185.0 / 360.0, 0.92, 0.88,
-    235.0 / 360.0, 0.88, 0.90,
-    280.0 / 360.0, 0.90, 0.90,
-    335.0 / 360.0, 0.90, 0.90,
-
-    215.0 / 360.0, 0.18, 0.35,
-    0.0 / 360.0, 0.00, 0.60,
-    0.0 / 360.0, 0.88, 0.65,
-    22.0 / 360.0, 0.90, 0.70,
-    45.0 / 360.0, 0.90, 0.70,
-    130.0 / 360.0, 0.88, 0.60,
-    180.0 / 360.0, 0.88, 0.62,
-    228.0 / 360.0, 0.88, 0.68,
-    275.0 / 360.0, 0.88, 0.68,
-    320.0 / 360.0, 0.88, 0.68,
-
-    0.0 / 360.0, 0.00, 0.05,
-    0.0 / 360.0, 0.00, 0.25,
-    0.0 / 360.0, 0.92, 0.42,
-    20.0 / 360.0, 0.92, 0.45,
-    50.0 / 360.0, 0.92, 0.45,
-    130.0 / 360.0, 0.92, 0.38,
-    180.0 / 360.0, 0.92, 0.40,
-    230.0 / 360.0, 0.92, 0.45,
-    275.0 / 360.0, 0.92, 0.45,
-    320.0 / 360.0, 0.92, 0.45
+    0.0 / 360.0, 0.95, 0.92,
+    28.0 / 360.0, 0.95, 0.95,
+    54.0 / 360.0, 0.95, 0.95,
+    125.0 / 360.0, 0.90, 0.85,
+    180.0 / 360.0, 0.92, 0.90,
+    220.0 / 360.0, 0.90, 0.95,
+    275.0 / 360.0, 0.90, 0.95,
+    320.0 / 360.0, 0.92, 0.95,
+    0.0 / 360.0, 0.00, 0.85
 }

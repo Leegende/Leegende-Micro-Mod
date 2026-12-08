@@ -36,7 +36,7 @@
 
 wagon_data = {
 	entity = train_locomotive_equipment_1_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 2.0
@@ -44,7 +44,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = train_locomotive_1_equipment_2_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 2.0
@@ -53,7 +53,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = train_locomotive_2_equipment_2_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 2.8
@@ -62,7 +62,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = train_locomotive_equipment_3_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.8
@@ -71,7 +71,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = train_coal_equipment_1_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.2
@@ -79,7 +79,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = train_coal_equipment_2_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.6
@@ -87,7 +87,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = train_coal_equipment_3_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.1
@@ -95,7 +95,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = european_train_locomotive_01_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 2.0
@@ -103,7 +103,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = european_train_passenger_waggon_01_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 2.0
@@ -111,7 +111,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = european_train_cargowaggon_01_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.9
@@ -119,7 +119,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = wagon_1_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.8
@@ -127,7 +127,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = wagon_2_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 2.18
@@ -135,7 +135,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = flat_wagon_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 3.15
@@ -143,7 +143,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = tank_wagon_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.95
@@ -151,7 +151,7 @@ wagon_data = {
 
 wagon_data = {
 	entity = tank_wagon_2_entity
-	scale = 0.0
+	scale = 0.001
 	rotation = 90
 	shift = { 0.0 0.6 0.0 }
 	length = 1.95

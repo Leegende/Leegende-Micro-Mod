@@ -205,11 +205,11 @@
  air_wing_experience: "£air_experience_modifier_texticon  Luftgeschwadererfahrung"
  
  land_mastery_gain_factor_tt: " £mastery_modifier_texticon  Meisterschaftszugewinn (Land): $RIGHT|+=%1$"
- ADD_MASTERY_BONUS_EFFECT: "£mastery_modifier_texticon  Gibt $DAYS|H$ Tage lang einen £doctrine_mastery §HMeisterschaftsbonus§! von $BONUS|+=%2$"
- marine_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_MARINES_1$§! und §Y$SUBDOCTRINE_MARINES_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £doctrine_mastery §YMeisterschaft§! hinzu"
- mountaineer_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_MOUNTAINEERS_1$§! und §Y$SUBDOCTRINE_MOUNTAINEERS_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £doctrine_mastery §YMeisterschaft§! hinzu"
- paratrooper_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_PARATROOPERS_1$§! und §Y$SUBDOCTRINE_PARATROOPERS_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £doctrine_mastery §YMeisterschaft§! hinzu"
- ranger_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_RANGERS_1$§! und §Y$SUBDOCTRINE_RANGERS_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £doctrine_mastery §YMeisterschaft§! hinzu"
+ ADD_MASTERY_BONUS_EFFECT: "£mastery_modifier_texticon  Gibt $DAYS|H$ Tage lang einen £mastery_modifier_texticon §HMeisterschaftsbonus§! von $BONUS|+=%2$"
+ marine_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_MARINES_1$§! und §Y$SUBDOCTRINE_MARINES_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £mastery_modifier_texticon §YMeisterschaft§! hinzu"
+ mountaineer_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_MOUNTAINEERS_1$§! und §Y$SUBDOCTRINE_MOUNTAINEERS_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £mastery_modifier_texticon §YMeisterschaft§! hinzu"
+ paratrooper_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_PARATROOPERS_1$§! und §Y$SUBDOCTRINE_PARATROOPERS_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £mastery_modifier_texticon §YMeisterschaft§! hinzu"
+ ranger_subdoctrines_default_add_mastery_bonus_effect_tooltip: "£mastery_modifier_texticon  Fügt den Unterdoktrinen §Y$SUBDOCTRINE_RANGERS_1$§! und §Y$SUBDOCTRINE_RANGERS_2$§! §Y240§! Tage lang einen Bonus von §G+10%§! £mastery_modifier_texticon §YMeisterschaft§! hinzu"
  
  
  #AGENCY
@@ -219,7 +219,7 @@
  
  
  TERRAIN_SUPPLY_FLOW_REDUCTION: "£supply_use_modifier_texticon  Reduktion (Nachschubfluss): $RIGHT|-=%1$"
- MODIFIER_LOCAL_FACTORY_ENERGY_CONSUMPTION: "£energy_consumption_modifier_texticon  Energieverbrauch (Lokale Fabriken)"
+ MODIFIER_LOCAL_FACTORY_ENERGY_CONSUMPTION: "£factory_energy_consumption_modifier_texticon  Energieverbrauch (Lokale Fabriken)"
  
  
  
