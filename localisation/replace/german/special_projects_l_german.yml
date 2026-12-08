@@ -1,0 +1,12 @@
+﻿l_german:
+ 
+ 
+ specialization_nuclear: "£nuclear_facility_building_texticon  Nuklearforschung"
+ specialization_naval: "£naval_facility_building_texticon  Schiffsbautechnik"
+ specialization_air: "£air_facility_building_texticon  Aerodynamik und Luftfahrt"
+ specialization_land: "£land_facility_building_texticon  Landkriegsführung"
+ #specialization_nuclear_short: "£nuclear_facility_building_texticon  Physics"
+ #specialization_naval_short: "£naval_facility_building_texticon  Naval"
+ #specialization_air_short: "£air_facility_building_texticon  Air"
+ #specialization_land_short: "£land_facility_building_texticon  Land"
+ 

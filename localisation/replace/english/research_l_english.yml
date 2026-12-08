@@ -1,0 +1,28 @@
+﻿l_english:
+ 
+ 
+ 
+ industry: "£industry_texticon  Industry"
+ electronics: "£electronics_texticon  Electronics"
+ excavation_tech: "£excavation_texticon  Excavation Technologies"
+ nuclear: "£nuclear_texticon  Nuclear Technology"
+ synth_resources: "£synthetic_resources_texticon  Synthetic Resources"
+ cat_production: "£production_category_texticon  Production"
+ 
+ cat_production_research: "£production_research_texticon  Production Technology Research Speed"
+ 
+ 
+ EFFECT_ADD_TECH_BONUS: "£bonus_research_texticon  Reduce ahead of time penalty by $AHEAD|.1G$ years and give a $BONUS|%0+$ research bonus. Valid for the next $USES|H$ researches of these technologies: $LIST|H$."
+ RESEARCH_BONUS_PENALTY: "£bonus_research_texticon  $BONUS|.1H$ years of ahead of time penalty reduction"
+ 
+ actical_bomber_research: "£air_research_texticon  Tactical Bomber Research Speed"
+ 
+ naval_minelaying_research: "£navy_research_texticon  Minelaying Research"
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ sp_land_large_caliber_kinetic_energy_sabot_speed_factor: "£bonus_research_texticon  Large Caliber Kinetic Energy Sabot Research Speed"

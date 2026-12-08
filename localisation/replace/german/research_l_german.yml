@@ -1,0 +1,27 @@
+﻿l_german:
+ 
+ 
+ 
+ industry: "£industry_texticon  Industrie"
+ electronics: "£electronics_texticon  Elektronik"
+ excavation_tech: "£excavation_texticon  Ausgrabungstechnologien"
+ nuclear: "£nuclear_texticon  Atomtechnologie"
+ synth_resources: "£synthetic_resources_texticon  Synthetische Ressourcen"
+ cat_production: "£production_category_texticon  Produktion"
+ 
+ cat_production_research: "£production_research_texticon  Forschungsgeschwindigkeit für Produktionstechnologien"
+ 
+ 
+ EFFECT_ADD_TECH_BONUS: "£bonus_research_texticon  Zeit-voraus-Malus um $AHEAD|.1G$ Jahre reduzieren und einen Forschungsbonus von $BONUS|%0+$ verleihen. Gilt für die nächsten $USES|H$ Erforschungen dieser Technologien: $LIST|H$."
+ RESEARCH_BONUS_PENALTY: "£bonus_research_texticon  $BONUS|.1H$ Jahre Verringerung des Zeit-voraus-Malus"
+ 
+ 
+ naval_minelaying_research: "£navy_research_texticon  Minenlegungsforschung"
+ 
+  
+ 
+ 
+ 
+ 
+ 
+ sp_land_large_caliber_kinetic_energy_sabot_speed_factor: "£bonus_research_texticon  Forschungsgeschwindigkeit (Großkalibrige Treibspiegelwuchtgeschosse)"

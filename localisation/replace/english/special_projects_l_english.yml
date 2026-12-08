@@ -1,0 +1,12 @@
+﻿l_english:
+ 
+ 
+ specialization_nuclear: "£nuclear_facility_building_texticon  Nuclear Research"
+ specialization_naval: "£naval_facility_building_texticon  Naval Engineering"
+ specialization_air: "£air_facility_building_texticon  Aerodynamics and Avionics"
+ specialization_land: "£land_facility_building_texticon  Land Warfare"
+ #specialization_nuclear_short: "£nuclear_facility_building_texticon  Physics"
+ #specialization_naval_short: "£naval_facility_building_texticon  Naval"
+ #specialization_air_short: "£air_facility_building_texticon  Air"
+ #specialization_land_short: "£land_facility_building_texticon  Land"
+ 

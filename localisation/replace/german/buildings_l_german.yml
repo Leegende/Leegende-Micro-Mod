@@ -1,0 +1,100 @@
+﻿l_german:
+
+ #STATE BUILDINGS
+ 
+ infrastructure: "£infrastructure_building_texticon  Infrastruktur"
+ infrastructure_plural: "£infrastructure_building_texticon  Infrastruktur"
+ 
+ air_base: "£air_base_building_texticon  Luftstützpunkt"
+ air_base_plural: "£air_base_building_texticon  Luftstützpunkt"
+ 
+ anti_air_building: "£anti_air_building_texticon  Flugabwehrgeschütze"
+ anti_air_building_plural: "£anti_air_building_texticon  Flak"
+ 
+ radar_station: "£radar_station_building_texticon  Radarstation"
+ radar_station_plural: "£radar_station_building_texticon  Radarstationen"
+ 
+ #SHARED BUILDINGS
+ 
+ 
+ arms_factory: "£military_factory_building_texticon  Militärfabrik"
+ arms_factory_plural: "£military_factory_building_texticon  Militärfabriken"
+ 
+ industrial_complex: "£civilian_factory_building_texticon  Zivilfabrik"
+ industrial_complex_plural: "£civilian_factory_building_texticon  Zivilfabriken"
+ 
+ dockyard: "£naval_dockyard_building_texticon  Schiffswerft"
+ dockyard_plural: "£naval_dockyard_building_texticon  Schiffswerften"
+ 
+ synthetic_refinery: "£synthetic_refinery_building_texticon  Synthetische Raffinerie"
+ synthetic_refinery_plural: "£synthetic_refinery_building_texticon  Synthetische Raffinerien"
+ 
+ fuel_silo: "£fuel_silo_building_texticon  Treibstoffsilo"
+ fuel_silo_plural: "£fuel_silo_building_texticon  Treibstoffsilos"
+ 
+ rocket_site: "£rocket_site_building_texticon  Raketenbasis"
+ rocket_site_plural: "£rocket_site_building_texticon  Raketenbasen"
+ 
+ energy_infrastructure: "£reinforced_electrical_grid_building_texticon  Verstärktes Stromnetz"
+ 
+ industrial_infrastructure: "£high_capacity_electrical_grid_building_texticon  Starkstromnetz"
+ 
+ #PROVINCE BUILDINGS
+ 
+ supply_node: "£supply_hub_building_texticon  Nachschubknoten"
+ supply_node_plural: "£supply_hub_building_texticon  Nachschubknoten"
+ 
+ rail_way: "£railway_building_texticon  Eisenbahnen"
+ 
+ naval_base: "£naval_base_building_texticon  Marinestützpunkt"
+ naval_base_plural: "£naval_base_building_texticon  Marinestützpunkte"
+ 
+ cat_fortification: "£land_fort_building_texticon  Befestigungsbau"
+ 
+ bunker: "£land_fort_building_texticon  Landbefestigung"
+ bunker_plural: "£land_fort_building_texticon  Landbefestigungen"
+ 
+ coastal_bunker: "£coastal_fort_building_texticon  Küstenbefestigung"
+ coastal_bunker_plural: "£coastal_fort_building_texticon  Küstenbefestigungen"
+ 
+ naval_supply_hub: "£naval_supply_hub_building_texticon  Marineversorgungsbasis"
+ 
+ naval_headquarters: "£naval_headquarters_building_texticon  Marinehauptquartier"
+ 
+ # EXPERIMENTAL FACILITIES
+ 
+ naval_facility: "£naval_facility_building_texticon  Standort für Schiffsbautechnik"
+ naval_facility_plural: "£naval_facility_building_texticon  Standorte für Schiffsbautechnik"
+ 
+ nuclear_facility: "£nuclear_facility_building_texticon  Nuklearforschungsstandort"
+ nuclear_facility_plural: "£nuclear_facility_building_texticon  Nuklearforschungsstandorte"
+ 
+ air_facility: "£air_facility_building_texticon  Standort für Aerodynamik und Luftfahrt"
+ air_facility_plural: "£air_facility_building_texticon  Standorte für Aerodynamik und Luftfahrt"
+ 
+ land_facility: "£land_facility_building_texticon  Standort für Landkriegsführung"
+ land_facility_plural: "£land_facility_building_texticon  Standorte für die Landkriegsführung"
+ 
+ # SPECIAL BUILDINGS
+ 
+ dam: "£dam_building_texticon  Damm"
+ dam_plural: "£dam_building_texticon  Dämme"
+ 
+ stronghold_network: "£stronghold_network_building_texticon  Befestigungsnetzwerk"
+ stronghold_network_plural: "£stronghold_network_building_texticon  Befestigungsnetzwerke"
+ 
+ mega_gun_emplacement: "£mega_gun_building_texticon  Großkaliberwaffe (Mehrfachladung)"
+ mega_gun_emplacement_plural: "£mega_gun_building_texticon  Großkaliberwaffen (Mehrfachladung)"
+ 
+ nuclear_reactor: "£nuclear_reactor_building_texticon  Atomreaktor"
+ nuclear_reactor_plural: "£nuclear_reactor_building_texticon  Atomreaktoren"
+ 
+ nuclear_reactor_heavy_water: "£heavy_water_nuclear_reactor_building_texticon  Schwerwasseratomreaktor"
+ nuclear_reactor_heavy_water_plural: "£heavy_water_nuclear_reactor_building_texticon  Schwerwasseratomreaktoren"
+ 
+ commercial_nuclear_reactor: "£civilian_nuclear_reactor_building_texticon  Ziviler Atomreaktor"
+ commercial_nuclear_reactor_plural: "£civilian_nuclear_reactor_building_texticon  Zivile Atomreaktoren"
+ sp_commercial_nuclear_reactor: "£civilian_nuclear_reactor_building_texticon  Kommerzieller Atomreaktor"
+ 
+ canal_kiel: "£canal_locks_building_texticon  Kiel-Kanal-Schleusen"
+ canal_panama: "£canal_locks_building_texticon  Panamakanal-Schleusen"
