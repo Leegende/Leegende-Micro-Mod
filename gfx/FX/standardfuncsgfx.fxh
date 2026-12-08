@@ -37,22 +37,22 @@ Code
 [[
 	float ToGamma(float aLinear)
 	{
-		return pow(aLinear, 0.45);
+		return pow(max(aLinear, 0.0f), 0.45);
 	}
 
 	float3 ToGamma(float3 aLinear)
 	{
-		return pow(aLinear, vec3(0.45));
+		return pow(max(aLinear, vec3(0.0f)), vec3(0.45));
 	}
 
 	float3 ToLinear(float3 aGamma)
 	{
-		return pow(aGamma, vec3(2.2));
+		return pow(max(aGamma, vec3(0.0f)), vec3(2.2));
 	}
 
 	float4 ToLinear(float4 aGamma)
 	{
-		return float4(pow(aGamma.rgb, vec3(2.2)), aGamma.a);
+		return float4(pow(max(aGamma.rgb, vec3(0.0f)), vec3(2.2)), aGamma.a);
 	}
 
 	// Standard functions
@@ -238,20 +238,7 @@ PixelShader =
 
 	float CalculateDistanceFogFactor(float3 vPos)
 	{
-		float3 vDiff = vCamPos - vPos;
-		float vFogFactor = 1.0f - abs( normalize( vDiff ).y ); // abs b/c of reflections
-		float vSqDistance = dot( vDiff, vDiff );
-
-		float vBegin = FOG_BEGIN;
-		float vEnd = FOG_END;
-		vBegin *= vBegin;
-		vEnd *= vEnd;
-		
-		float vMaxFog = FOG_MAX;
-		
-		float vMin = min( ( vSqDistance - vBegin ) / ( vEnd - vBegin ), vMaxFog );
-
-		return saturate( vMin ) * vFogFactor;
+		return 0.0f;
 	}
 
 	float3 ApplyDistanceFog( float3 vColor, float vFogFactor )
@@ -1055,7 +1042,7 @@ PixelShader =
 		float vGradientWidth = 0.5f / 255.0f;
 
 		// Darken country colors
-		vGBDist.rgb = pow( vGBDist.rgb, vec3( 1.25f ) ) * 0.76f;
+		vGBDist.rgb = pow( max( vGBDist.rgb, vec3( 0.0f ) ), vec3( 1.25f ) ) * 0.76f;
 
 		float Alpha = vGBDist.a;
 
@@ -1129,7 +1116,7 @@ PixelShader =
 		float vGradientWidth = 0.5f / 255.0f;
 
 		float4 vGBDist = gradient_border_multisample_alpha_grad( tex2Dgrad( gbTex, uv, vDX, vDY ), gbTex, uv, vDX, vDY );
-		vGBDist.rgb = pow( vGBDist.rgb, vec3( 1.25f ) ) * 0.76f;
+		vGBDist.rgb = pow( max( vGBDist.rgb, vec3( 0.0f ) ), vec3( 1.25f ) ) * 0.76f;
 
 		float Alpha = vGBDist.a;
 		float vColorOpacity = Levels( Alpha, 0.0f, vOutlineCutoff );
@@ -1284,7 +1271,7 @@ PixelShader =
 		float4 vColorMask = tex2D( TexMaskSampler, vUV ).rgba;
 		if ( vColorMask.a > 0.0f )
 		{
-			vColorMask.rgb = pow( vColorMask.rgb, vec3( 1.25f ) ) * 0.76f;
+			vColorMask.rgb = pow( max( vColorMask.rgb, vec3( 0.0f ) ), vec3( 1.25f ) ) * 0.76f;
 
 			float vOccupationMask = CalculateOccupationMask( vUV ) * vColorMask.a;
 			vBloomAlpha = vBloomAlpha * ( 1.0f - vOccupationMask );

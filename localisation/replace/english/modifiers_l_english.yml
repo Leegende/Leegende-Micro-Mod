@@ -230,7 +230,7 @@
  
  
  TERRAIN_SUPPLY_FLOW_REDUCTION: "£supply_use_modifier_texticon  Supply flow reduction: $RIGHT|-=%1$"
- MODIFIER_LOCAL_FACTORY_ENERGY_CONSUMPTION: "£energy_consumption_modifier_texticon  Local Factories Energy Consumption"
+ MODIFIER_LOCAL_FACTORY_ENERGY_CONSUMPTION: "£factory_energy_consumption_modifier_texticon  Local Factories Energy Consumption"
  
  
  
@@ -519,7 +519,7 @@
   BALTIC_events_15_tt: "£event_modifier_texticon  Gets event '§Y[Root.GetNameDefCap] Requests a Lithuanian Invasion§!'."
   BALTIC_events_16_tt: "£event_modifier_texticon  Gets event '§Y[Root.GetNameDefCap] Requests a Latvian Invasion§!'."
   BALTIC_events_17_tt: "£event_modifier_texticon  Gets event '§Y[Root.GetNameDefCap] Requests an Estonian Invasion§!'."
-  LAT_consecrate_the_brotherhood_custom_tt: "£event_modifier_texticon  Gets event "§Y[LAT.GetNameDef]§! invites us to their faction"."
+  LAT_consecrate_the_brotherhood_custom_tt: "£event_modifier_texticon  Gets event '§Y[LAT.GetNameDef]§! invites us to their faction'."
   SOV_trigger_first_moscow_trial_tt: "£event_modifier_texticon  Gets event '§YFirst Moscow Trial§!'."
   SOV_trigger_second_moscow_trial_tt: "£event_modifier_texticon  Gets event '§YSecond Moscow Trial§!'."
   SOV_trigger_third_moscow_trial_tt: "£event_modifier_texticon  Gets event '§YThird Moscow Trial§!'."
