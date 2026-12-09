@@ -10,8 +10,8 @@ posteffect_values = {
 
 	#hdr_min_adjustment
 	#hdr_max_adjustment
-	BLOOM_WIDTH = 1.5
-	BLOOM_SCALE = 0.9
+	BLOOM_WIDTH = 0.0
+	BLOOM_SCALE = 0.0
 	BRIGHT_THRESHOLD = 0.9
 	tonemap_middlegrey = 0.55
 }
@@ -136,8 +136,8 @@ posteffect_values = {
 	#lut = "gfx/world/colorcorrection_green_night.tga"
 	lut = "gfx/world/colorcorrection_green_night3.tga"
 	tonemap_middlegrey = 0.7
-	BLOOM_WIDTH = 2.0
-	BLOOM_SCALE = 1.5
+	BLOOM_WIDTH = 0.0
+	BLOOM_SCALE = 0.0
 	BRIGHT_THRESHOLD = 0.8
 
 	hdr_min_adjustment = 0.8
@@ -220,8 +220,8 @@ posteffect_values = {
 	#lut = "gfx/world/colorcorrection_green_night.tga"
 	lut = "gfx/world/colorcorrection_green_night3.tga"
 	tonemap_middlegrey = 0.45
-	BLOOM_WIDTH = 3
-	BLOOM_SCALE = 1.5
+	BLOOM_WIDTH = 0.0
+	BLOOM_SCALE = 0.0
 	BRIGHT_THRESHOLD = 0.9
 
 	hdr_min_adjustment = 0.38
@@ -316,8 +316,8 @@ posteffect_values = {
 	#lut = "gfx/world/colorcorrection_neutral.tga"
 	lut = "gfx/world/colorcorrection_green_night.tga"
 	tonemap_middlegrey = 0.75
-	BLOOM_WIDTH = 1.0
-	BLOOM_SCALE = 1.5
+	BLOOM_WIDTH = 0.0
+	BLOOM_SCALE = 0.0
 	BRIGHT_THRESHOLD = 0.7
 }
 
