@@ -1289,6 +1289,7 @@ entity = {
 	name = "building_mega_gun_emplacement"
 	pdxmesh = "empty_mesh"
 	scale = 1.0
+	default_state = "idle"
 	state = {
 		name = "idle"
 	}
@@ -1297,6 +1298,7 @@ entity = {
 entity = {
 	name = "building_mega_gun_emplacement_destroyed"
 	pdxmesh = "building_mega_gun_emplacement_destroyed"
+	default_state = "destroyed"
 	state = {
 		name = "destroyed"
 		event = {
@@ -1626,6 +1628,9 @@ entity = {
 	scale = 1.0
 	default_state = "idle"
 	state = {
+		name = "idle"
+	}
+	state = {
 		name = "damaged"
 	}
 }
@@ -1635,6 +1640,9 @@ entity = {
 	pdxmesh = "empty_mesh"
 	scale = 1.0
 	default_state = "idle"
+	state = {
+		name = "idle"
+	}
 	state = {
 		name = "damaged"
 	}
