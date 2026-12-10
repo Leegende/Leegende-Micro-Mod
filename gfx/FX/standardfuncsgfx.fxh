@@ -537,7 +537,7 @@ PixelShader =
 	float3 AmbientLight( float3 WorldNormal, float vDayFactor, float3 DayAmbientColors_[6], float3 NightAmbientColors_[6] ) 
 	{	
 		// add more of bottom ambient below objects
-		WorldNormal = lerp( WorldNormal, normalize(WorldNormal - smoothstep(-0.6, 0.5, dot(WorldNormal, float3(0, -1, 0))) * float3(0, 0.9, 0)), NegFogMultiplier );
+		WorldNormal = lerp( WorldNormal, SafeNormalize3( WorldNormal - smoothstep(-0.6, 0.5, dot(WorldNormal, float3(0, -1, 0))) * float3(0, 0.9, 0), WorldNormal ), NegFogMultiplier );
 
 		float3 Squared = WorldNormal * WorldNormal; 
 	#ifdef	PDX_OPENGL
@@ -606,7 +606,7 @@ PixelShader =
 	//------------------------------
 	float3 CalculatePBRSpecularPowerCached( float3 vToCamDir, float3 vNormal, float3 vMaterialSpecularColor, float vSpecularPower, float3 vLightColor, float3 vLightDirIn )
 	{
-		float3 H = normalize( vToCamDir + -vLightDirIn );
+		float3 H = SafeNormalize3( vToCamDir + -vLightDirIn, vNormal );
 		float NdotH = saturate( dot( H, vNormal ) );
 		float NdotL = saturate( dot( -vLightDirIn, vNormal ) );
 		return FresnelSchlick( vMaterialSpecularColor * SPECULAR_MULTIPLIER, -vLightDirIn, H) * ((vSpecularPower + 2) / 8 ) * saturate( pow( max( NdotH, 1e-6f ), max( vSpecularPower, 0.0f ) ) ) * NdotL * vLightColor;
@@ -614,7 +614,7 @@ PixelShader =
 
 	float3 CalculatePBRSpecularPower( float3 vPos, float3 vNormal, float3 vMaterialSpecularColor, float vSpecularPower, float3 vLightColor, float3 vLightDirIn )
 	{
-		return CalculatePBRSpecularPowerCached( normalize( vCamPos - vPos ), vNormal, vMaterialSpecularColor, vSpecularPower, vLightColor, vLightDirIn );
+		return CalculatePBRSpecularPowerCached( SafeNormalize3( vCamPos - vPos, float3( 0.0f, 1.0f, 0.0f ) ), vNormal, vMaterialSpecularColor, vSpecularPower, vLightColor, vLightDirIn );
 	}
 
 	float3 CalculateLight( float3 vNormal, float3 vLightDirection, float3 vLightIntensity )
@@ -654,7 +654,7 @@ PixelShader =
 
 	void ImprovedBlinnPhong(float3 aLightColor, float3 aToLightDir, LightingProperties aProperties, out float3 aDiffuseLightOut, out float3 aSpecularLightOut)
 	{
-		float3 H = normalize(aProperties._ToCameraDir + aToLightDir);
+		float3 H = SafeNormalize3( aProperties._ToCameraDir + aToLightDir, aProperties._Normal );
 		float NdotL = saturate(dot(aProperties._Normal, aToLightDir));
 		float NdotH = saturate(dot(aProperties._Normal, H));
 

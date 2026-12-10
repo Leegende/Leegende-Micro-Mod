@@ -284,7 +284,7 @@ do
 		set_gfx("NGraphics", "CAMERA_ZOOM_KEY_SCALE", 0.02)
 
 		set_gfx("NGraphics", "MIN_TRAIN_WAGON_COUNT", 1)
-		set_gfx("NGraphics", "MAX_TRAIN_WAGON_COUNT", 1)
+		set_gfx("NGraphics", "MAX_TRAIN_WAGON_COUNT", 2)
 		set_gfx("NGraphics", "TUNNELBANA_TIMETABLE", { 90000, 180000 })
 		set_gfx("NGraphics", "TRAIN_MAP_SPEED", 3.0)
 
@@ -319,10 +319,12 @@ do
 		ensure_pair_lt("NGraphics", "MAP_ICONS_GROUP_CAM_DISTANCE", "MAP_ICONS_STATE_GROUP_CAM_DISTANCE", 1.0)
 		ensure_pair_lt("NGraphics", "MAP_ICONS_STATE_GROUP_CAM_DISTANCE", "MAP_ICONS_STRATEGIC_GROUP_CAM_DISTANCE", 1.0)
 		ensure_pair_lt("NInterface", "MIN_FOCUS_TREE_ZOOM", "MAX_FOCUS_TREE_ZOOM", 0.05)
-		ensure_pair_le("NGraphics", "MIN_TRAIN_WAGON_COUNT", "MAX_TRAIN_WAGON_COUNT")
+		ensure_pair_lt("NGraphics", "MIN_TRAIN_WAGON_COUNT", "MAX_TRAIN_WAGON_COUNT", 1)
+		ensure_pair_lt("NGraphics", "ARROW_MIN_TEXT_POINTS_LIMIT", "ARROW_EXT_TEXT_POINTS_LIMIT", 1)
 
 		raise_gfx_min("NGraphics", "WEATHER_DISTANCE_FADE_LENGTH", 1)
 		raise_gfx_min("NGraphics", "WEATHER_ZOOM_IN_FADE_LENGTH", 1)
+		raise_gfx_min("NGraphics", "WEATHER_PLAYBACK_RATE_LENGTH", 1)
 		raise_gfx_min("NGraphics", "DRAW_SHADOWS_FADE_LENGTH", 1)
 		raise_gfx_min("NGraphics", "DRAW_FOW_FADE_LENGTH", 1)
 		raise_gfx_min("NGraphics", "BLOOM_WIDTH", 0.1)
@@ -337,6 +339,17 @@ do
 			if type(tt) == "table" and #tt == 2 and is_finite_number(tt[1]) and is_finite_number(tt[2]) then
 				if tt[1] < 1000 or tt[2] <= tt[1] then
 					safe_set(n_gfx, "TUNNELBANA_TIMETABLE", { 90000, 180000 })
+				end
+			end
+			local vp = safe_get(n_gfx, "VICTORY_POINT_MAP_ICON_TEXT_CUTOFF")
+			if type(vp) == "table" and #vp == 3 and is_finite_number(vp[1]) and is_finite_number(vp[2]) and is_finite_number(vp[3]) then
+				if vp[1] <= 0 or vp[2] <= vp[1] or vp[3] <= vp[2] then
+					safe_set(n_gfx, "VICTORY_POINT_MAP_ICON_TEXT_CUTOFF", { 260, 480, 750 })
+					vp = { 260, 480, 750 }
+				end
+				local vp_max = safe_get(n_gfx, "VICTORY_POINT_MAP_ICON_TEXT_CUTOFF_MAX")
+				if is_finite_number(vp_max) and vp_max <= vp[3] then
+					safe_set(n_gfx, "VICTORY_POINT_MAP_ICON_TEXT_CUTOFF_MAX", vp[3] + 100.0)
 				end
 			end
 		end

@@ -1666,7 +1666,6 @@ entity = {
 	default_state = "idle"
 	state = {
 		name = "idle"
-		animation = "idle"
 	}
 	state = {
 		name = "damaged"

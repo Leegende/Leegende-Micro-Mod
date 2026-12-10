@@ -671,7 +671,7 @@ PixelShader =
 			
 			float3 diffuseLight = vec3(0.0);
 			float3 specularLight = vec3(0.0);
-			ImprovedBlinnPhong(BORDER_SUN_INTENSITY, normalize(BORDER_SUN_DIRECTION), lightingProperties, diffuseLight, specularLight);
+			ImprovedBlinnPhong(BORDER_SUN_INTENSITY, SafeNormalize( BORDER_SUN_DIRECTION, float3( 0.0f, 1.0f, 0.0f ) ), lightingProperties, diffuseLight, specularLight);
 		
 			//float3 vEyeDir = normalize( vPos - vCamPos.xyz );
 			//float3 reflection = reflect( vEyeDir, vNormal );
@@ -817,6 +817,7 @@ Effect PdxMeshStandardSnow
 {
 	VertexShader = "VertexPdxMeshStandard"
 	PixelShader = "PixelPdxMeshStandard"
+	DepthStencilState = "DepthStencilStateDisableTransparencyPassthrough"
 }
 
 Effect PdxMeshStandardSnowShadow
@@ -941,7 +942,9 @@ Effect PdxMeshAlphaBlendSkinnedShadow
 Effect PdxMeshSnow
 {
 	VertexShader = "VertexPdxMeshStandard"
-	PixelShader = "PixelPdxMeshBuilding"
+	PixelShader = "PixelPdxMeshStandard"
+	DepthStencilState = "DepthStencilStateDisableTransparencyPassthrough"
+	Defines = { "EMISSIVE" "PDX_IMPROVED_BLINN_PHONG" "RIM_LIGHT" }
 }
 
 Effect PdxMeshSnowSkinned
@@ -1036,6 +1039,7 @@ Effect PdxMeshBuilding
 {
 	VertexShader = "VertexPdxMeshStandard"
 	PixelShader = "PixelPdxMeshBuilding"
+	DepthStencilState = "DepthStencilStateTransparencyPassthrough"
 }
 
 Effect PdxMeshBuildingShadow

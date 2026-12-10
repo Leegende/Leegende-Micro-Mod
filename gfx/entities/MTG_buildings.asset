@@ -1,0 +1,12 @@
+entity = {
+	name = "building_fuel_silo"
+	pdxmesh = "empty_mesh"
+	scale = 1.0
+	default_state = "idle"
+	state = {
+		name = "idle"
+	}
+	state = {
+		name = "damaged"
+	}
+}
