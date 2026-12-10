@@ -274,10 +274,11 @@ PixelShader =
 			float vNightFactor = DayNightFactor( vGlobeNormal );
 			float3 SunDirWater = CalculateSunDirectionWater( Input.pos, vGlobeNormal );
 
-			float2 refractiveUV = ( Input.screen_pos.xy / Input.screen_pos.w ) * 0.5f + 0.5f;
+			float safeW = ( abs( Input.screen_pos.w ) > 1e-6f ) ? Input.screen_pos.w : 1e-6f;
+			float2 refractiveUV = ( Input.screen_pos.xy / safeW ) * 0.5f + 0.5f;
 			refractiveUV.y = 1.0f - refractiveUV.y;
 			refractiveUV += vTime_HalfPixelOffset.gb;
-			float vRefractionScale = saturate( 5.0f - ( Input.screen_pos.z / Input.screen_pos.w ) * 5.0f );
+			float vRefractionScale = saturate( 5.0f - ( Input.screen_pos.z / safeW ) * 5.0f );
 
 			float2 vRefractionDistortion = normal.xz * vRefractionScale * 1.80f;
 

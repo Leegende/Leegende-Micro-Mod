@@ -192,7 +192,7 @@
  nav_bomber_equipment: "$EQUIPMENT_NAVAL_BOMBER$"
  
  naval_equipment: "£screen_ship_equipment_texticon  Ships"
- asw_tech: "£sub_attack_modifier_texticon  Anti-Submarine Warfare Technology"
+ asw_tech: "£depth_charges_modifier_texticon  Anti-Submarine Warfare Technology"
  
  ship_hull_light: "£screen_ship_equipment_texticon  Light Hull"
  ship_hull_cruiser: "£cruiser_equipment_texticon  Cruiser"
@@ -220,7 +220,6 @@
   ship_hull_submarine: "$EQUIPMENT_SUBMARINE$"
   ship_hull_cruiser_submarine: "£submarine_ship_equipment_texticon  Cruiser Submarine"
   ship_hull_midget_submarine: "£submarine_ship_equipment_texticon  Midget Submarine"
-  ship_hull_fleet_submarine: "£submarine_ship_equipment_texticon  Fleet Submarine"
   ship_hull_nuclear_submarine: "£submarine_ship_equipment_texticon  Nuclear Submarine"
   ship_hull_carrier_submarine: "£carrier_equipment_texticon  Submarine Carrier"
   fleet_submarines: "£submarine_ship_equipment_texticon  Fleet Submarine"

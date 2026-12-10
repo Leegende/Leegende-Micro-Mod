@@ -187,7 +187,7 @@
  #nav_bomber: "$EQUIPMENT_NAVAL_BOMBER$"
  
  naval_equipment: "£screen_ship_equipment_texticon  Schiffe"
- asw_tech: "£sub_attack_modifier_texticon  U-Boot-Abwehr-Technologie"
+ asw_tech: "£depth_charges_modifier_texticon  U-Boot-Abwehr-Technologie"
  
  ship_hull_light: "£screen_ship_equipment_texticon  Leichter Rumpf"
  ship_hull_cruiser: "£cruiser_equipment_texticon  Kreuzer"
@@ -214,7 +214,6 @@
   #submarine: "$EQUIPMENT_SUBMARINE$"
   ship_hull_cruiser_submarine: "£submarine_ship_equipment_texticon  U-Kreuzer"
   ship_hull_midget_submarine: "£submarine_ship_equipment_texticon  Kleinst-U-Boot"
-  ship_hull_fleet_submarine: "£submarine_ship_equipment_texticon  Hochsee-U-Boot"
   ship_hull_nuclear_submarine: "£submarine_ship_equipment_texticon  Atom-U-Boot"
   ship_hull_carrier_submarine: "£carrier_equipment_texticon  U-Boot-Flugzeugträger"
   fleet_submarines: "£submarine_ship_equipment_texticon  Hochsee-U-Boot"

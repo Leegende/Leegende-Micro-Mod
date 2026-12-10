@@ -1,11 +1,12 @@
 #define PDX_DIRECTX_9
 
-#define mod( X, Y ) ( X % Y )
+#define mod( X, Y ) ( (X) - (Y) * floor( (X) / (Y) ) )
 #define fmod( X, Y ) mod( X, Y )
 
 float fmod_loop( float x, float y )
 {
-  return x - y * floor( x / y );
+	float safeY = ( abs( y ) > 1e-6f ) ? y : 1.0f;
+	return x - safeY * floor( x / safeY );
 }
 
 #define GetMatrixData( Matrix, row, col ) ( Matrix [ row ] [ col ] )

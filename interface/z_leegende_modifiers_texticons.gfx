@@ -1221,13 +1221,13 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_movement_modifier_texticon"
 		texturefile = "gfx/texticons/modifiers/movement_modifier_texticon.dds"
-		legacy_lazy_load = no	legacy_lazy_load = no
+		legacy_lazy_load = no
 	}
 	
 	spriteType = {
 		name = "GFX_offence_modifier_texticon"
 		texturefile = "gfx/texticons/modifiers/offence_modifier_texticon.dds"
-		legacy_lazy_load = no	legacy_lazy_load = no
+		legacy_lazy_load = no
 	}
 	
 	spriteType = {
@@ -1239,12 +1239,6 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_naval_defence_modifier_texticon"
 		texturefile = "gfx/texticons/modifiers/naval_defence_modifier_texticon.dds"
-		legacy_lazy_load = no
-	}
-	
-	spriteType = {
-		name = "GFX_naval_organization_modifier_texticon"
-		texturefile = "gfx/texticons/modifiers/naval_organization_modifier_texticon.dds"
 		legacy_lazy_load = no
 	}
 	
@@ -1490,12 +1484,6 @@ spriteTypes = {
 	spriteType = {
 		name = "GFX_naval_speed_modifier_texticon"
 		texturefile = "gfx/texticons/modifiers/naval_speed_modifier_texticon.dds"
-		legacy_lazy_load = no
-	}
-	
-	spriteType = {
-		name = "GFX_naval_retreat_speed_modifier_texticon"
-		texturefile = "gfx/texticons/modifiers/naval_retreat_speed_modifier_texticon.dds"
 		legacy_lazy_load = no
 	}
 	

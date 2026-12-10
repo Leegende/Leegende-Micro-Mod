@@ -45,7 +45,7 @@ float2 GetAnimatedTexcoord(float2 Texcoord, AnimationData Data)
 	{
 		AnimatedTexcoord = float2(dot(OffsetAndScaledTexcoord, Data.Rotation.xy), dot(OffsetAndScaledTexcoord, Data.Rotation.zw));
 		
-		AnimatedTexcoord /= Data.UVScale.xy;
+		AnimatedTexcoord /= max( abs( Data.UVScale.xy ), vec2( 1e-5 ) );
 		AnimatedTexcoord *= Data.UVScale.zw;
 		AnimatedTexcoord.y += Data.AnimationOffset;
 
@@ -55,7 +55,7 @@ float2 GetAnimatedTexcoord(float2 Texcoord, AnimationData Data)
 	{
 		AnimatedTexcoord = float2(dot(OffsetAndScaledTexcoord, Data.Rotation.xy), dot(OffsetAndScaledTexcoord, Data.Rotation.zw));
 		
-		AnimatedTexcoord /= Data.UVScale.xy;
+		AnimatedTexcoord /= max( abs( Data.UVScale.xy ), vec2( 1e-5 ) );
 		AnimatedTexcoord *= Data.UVScale.zw;
 		
 		AnimatedTexcoord += float2(0.5, 0.5);

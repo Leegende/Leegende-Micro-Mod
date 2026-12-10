@@ -1,6 +1,6 @@
 spriteTypes = {
 	
-	SpriteType = {
+	spriteType = {
 		name = "GFX_unit_category_special_forces_icon_small"
 		texturefile = "gfx/texticons/units/special_forces_unit_texticon.dds"
 		legacy_lazy_load = no

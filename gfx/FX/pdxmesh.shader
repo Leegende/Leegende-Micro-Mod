@@ -243,6 +243,12 @@ Code
 
 static const int PDXMESH_MAX_INFLUENCE = 4;
 
+float3 SafeNormalize( float3 v, float3 fallback )
+{
+	float len2 = dot( v, v );
+	return ( len2 > 1e-12f ) ? ( v * rsqrt( len2 ) ) : fallback;
+}
+
 ]]
 
 
@@ -256,14 +262,15 @@ VertexShader =
 		  	VS_OUTPUT_PDXMESHSTANDARD Out;
 					
 			float4 vPosition = float4( v.vPosition.xyz, 1.0f );
-			Out.vNormal = normalize( mul( CastTo3x3( WorldMatrix ), v.vNormal ) );
-			Out.vTangent = normalize( mul( CastTo3x3( WorldMatrix ), v.vTangent.xyz ) );
-			Out.vBitangent = normalize( cross( Out.vNormal, Out.vTangent ) * v.vTangent.w );
+			Out.vNormal = SafeNormalize( mul( CastTo3x3( WorldMatrix ), v.vNormal ), float3( 0.0f, 1.0f, 0.0f ) );
+			Out.vTangent = SafeNormalize( mul( CastTo3x3( WorldMatrix ), v.vTangent.xyz ), float3( 1.0f, 0.0f, 0.0f ) );
+			Out.vBitangent = SafeNormalize( cross( Out.vNormal, Out.vTangent ) * v.vTangent.w, float3( 0.0f, 0.0f, 1.0f ) );
 		
 			Out.vPosition = mul( WorldMatrix, vPosition );
 			Out.vPos_Height.xyz = Out.vPosition.xyz;
 			Out.vPos_Height.w = v.vPosition.y;
-			Out.vPos_Height /= WorldMatrix[3][3];
+			float wScale = ( abs( WorldMatrix[3][3] ) > 1e-6f ) ? WorldMatrix[3][3] : 1.0f;
+			Out.vPos_Height /= wScale;
 			Out.vPosition = mul( ViewProjectionMatrix, Out.vPosition );
 			
 			Out.vUV0 = v.vUV0;
@@ -294,7 +301,7 @@ VertexShader =
 		
 			for( int i = 0; i < PDXMESH_MAX_INFLUENCE; ++i )
 		    {
-				int nIndex = int( v.vBoneIndex[i] );
+				int nIndex = clamp( int( v.vBoneIndex[i] ), 0, 49 );
 				float4x4 mat = matBones[nIndex];
 				vSkinnedPosition += mul( mat, vPosition ) * vWeight[i];
 		
@@ -310,12 +317,13 @@ VertexShader =
 			Out.vPosition = mul( WorldMatrix, vSkinnedPosition );
 			Out.vPos_Height.xyz = Out.vPosition.xyz;
 			Out.vPos_Height.w = vSkinnedPosition.y;
-			Out.vPos_Height /= WorldMatrix[3][3];
+			float wScale = ( abs( WorldMatrix[3][3] ) > 1e-6f ) ? WorldMatrix[3][3] : 1.0f;
+			Out.vPos_Height /= wScale;
 			Out.vPosition = mul( ViewProjectionMatrix, Out.vPosition );
 		
-			Out.vNormal = normalize( mul( CastTo3x3(WorldMatrix), normalize( vSkinnedNormal ) ) );
-			Out.vTangent = normalize( mul( CastTo3x3(WorldMatrix), normalize( vSkinnedTangent ) ) );
-			Out.vBitangent = normalize( mul( CastTo3x3(WorldMatrix), normalize( vSkinnedBitangent ) ) );
+			Out.vNormal = SafeNormalize( mul( CastTo3x3(WorldMatrix), SafeNormalize( vSkinnedNormal, float3( 0.0f, 1.0f, 0.0f ) ) ), float3( 0.0f, 1.0f, 0.0f ) );
+			Out.vTangent = SafeNormalize( mul( CastTo3x3(WorldMatrix), SafeNormalize( vSkinnedTangent, float3( 1.0f, 0.0f, 0.0f ) ) ), float3( 1.0f, 0.0f, 0.0f ) );
+			Out.vBitangent = SafeNormalize( mul( CastTo3x3(WorldMatrix), SafeNormalize( vSkinnedBitangent, float3( 0.0f, 0.0f, 1.0f ) ) ), float3( 0.0f, 0.0f, 1.0f ) );
 		
 			Out.vUV0 = v.vUV0;
 #ifdef PDX_MESH_UV1
@@ -355,7 +363,7 @@ VertexShader =
 		
 			for( int i = 0; i < PDXMESH_MAX_INFLUENCE; ++i )
 		    {
-				int nIndex = int( v.vBoneIndex[i] );
+				int nIndex = clamp( int( v.vBoneIndex[i] ), 0, 49 );
 				float4x4 mat = matBones[nIndex];
 				vSkinnedPosition += mul( mat, vPosition ) * vWeight[i];
 			}
@@ -400,14 +408,14 @@ VertexShader =
 		
 			for( int i = 0; i < PDXMESH_MAX_INFLUENCE; ++i )
 		    {
-				int nIndex = int( v.vBoneIndex[i] );
+				int nIndex = clamp( int( v.vBoneIndex[i] ), 0, 49 );
 				float4x4 mat = matBones[nIndex];
 				vSkinnedPosition += mul( mat, vPosition ) * vWeight[i];	
 				vSkinnedNormal += mul( CastTo3x3(mat), v.vNormal ) * vWeight[i];
 			}
 		
 			Out.vPosition = mul( WorldMatrix, vSkinnedPosition );
-			vSkinnedNormal = normalize( mul( CastTo3x3(WorldMatrix), vSkinnedNormal ) );
+			vSkinnedNormal = SafeNormalize( mul( CastTo3x3(WorldMatrix), vSkinnedNormal ), float3( 0.0f, 1.0f, 0.0f ) );
 			Out.vPosition.xyz += vSkinnedNormal * v.vOffset * 0.3f * WorldMatrix[ 3 ][ 3 ];
 			Out.vPosition = mul( ViewProjectionMatrix, Out.vPosition );	
 		
@@ -456,7 +464,7 @@ PixelShader =
 		#endif
 		
 		#ifdef ATLAS
-			float4 vDiffuse = tex2D( DiffuseMap, (vUV0 + AtlasCoordinate.xy) / AtlasCoordinate.zw );
+			float4 vDiffuse = tex2D( DiffuseMap, (vUV0 + AtlasCoordinate.xy) / max( AtlasCoordinate.zw, vec2( 1e-5f ) ) );
 		#else
 			float4 vDiffuse = tex2D( DiffuseMap, vUV0 );
 		#endif	
@@ -468,7 +476,7 @@ PixelShader =
 			float3 vPos = In.vPos_Height.xyz;
 		
 			float3 vColor = vDiffuse.rgb;
-			float3 vInNormal = normalize( In.vNormal );
+			float3 vInNormal = SafeNormalize( In.vNormal, float3( 0.0f, 1.0f, 0.0f ) );
 			float4 vProperties = tex2D( SpecularMap, vUV0 );
 			
 			LightingProperties lightingProperties;
@@ -498,8 +506,8 @@ PixelShader =
 			lightingProperties._NonLinearGlossiness = 1.0f;
 		#endif
 		
-			float3x3 TBN = Create3x3( normalize( In.vTangent ), normalize( In.vBitangent ), vInNormal );
-			float3 vNormal = normalize(mul( vNormalSample, TBN ));
+			float3x3 TBN = Create3x3( SafeNormalize( In.vTangent, float3( 1.0f, 0.0f, 0.0f ) ), SafeNormalize( In.vBitangent, float3( 0.0f, 0.0f, 1.0f ) ), vInNormal );
+			float3 vNormal = SafeNormalize( mul( vNormalSample, TBN ), vInNormal );
 			
 			// self shadowing
 			float fShadowTerm = 1.0f;//CalculateShadowCascaded(vPos, ShadowMap);
@@ -522,7 +530,7 @@ PixelShader =
 			secondary_color_mask( vColor.rgb, vNormal, map_uv, ProvinceSecondaryColorMap, vBloomAlpha );	
 		#endif
 		
-			float3 vToCamDir = normalize(vCamPos - vPos);
+			float3 vToCamDir = SafeNormalize( vCamPos - vPos, float3( 0.0f, 1.0f, 0.0f ) );
 			lightingProperties._WorldSpacePos = vPos;
 			lightingProperties._ToCameraDir = vToCamDir;
 			lightingProperties._Normal = vNormal;
@@ -600,7 +608,7 @@ PixelShader =
 			float2 vUV0 = In.vUV0;
 
 		#ifdef ATLAS
-			float4 vDiffuse = tex2D( DiffuseMap, (vUV0 + AtlasCoordinate.xy) / AtlasCoordinate.zw );
+			float4 vDiffuse = tex2D( DiffuseMap, (vUV0 + AtlasCoordinate.xy) / max( AtlasCoordinate.zw, vec2( 1e-5f ) ) );
 		#else
 			float4 vDiffuse = tex2D( DiffuseMap, vUV0 );
 		#endif	
@@ -648,12 +656,12 @@ PixelShader =
 			lightingProperties._Glossiness = vProperties.a;
 			lightingProperties._NonLinearGlossiness = GetNonLinearGlossiness(lightingProperties._Glossiness);
 		
-			float3 vInNormal = normalize( In.vNormal );
-			float3x3 TBN = Create3x3( normalize( In.vTangent ), normalize( In.vBitangent ), vInNormal );
-			float3 vNormal = normalize( mul( vNormalSample, TBN ) );
+			float3 vInNormal = SafeNormalize( In.vNormal, float3( 0.0f, 1.0f, 0.0f ) );
+			float3x3 TBN = Create3x3( SafeNormalize( In.vTangent, float3( 1.0f, 0.0f, 0.0f ) ), SafeNormalize( In.vBitangent, float3( 0.0f, 0.0f, 1.0f ) ), vInNormal );
+			float3 vNormal = SafeNormalize( mul( vNormalSample, TBN ), vInNormal );
 
 			lightingProperties._WorldSpacePos = vPos;
-			lightingProperties._ToCameraDir = normalize(vCamPos - vPos);
+			lightingProperties._ToCameraDir = SafeNormalize( vCamPos - vPos, float3( 0.0f, 1.0f, 0.0f ) );
 			lightingProperties._Normal = vNormal;
 
 			float SpecRemapped = vProperties.g * vProperties.g * 0.4;
@@ -695,7 +703,8 @@ PixelShader =
 			
 		float4 main( VS_OUTPUT_PDXMESHSHADOW In ) : PDX_COLOR
 		{
-			return float4( In.vDepthUV0.xxx / In.vDepthUV0.y, 1.0f );
+			float safeDepthY = ( abs( In.vDepthUV0.y ) > 1e-6f ) ? In.vDepthUV0.y : 1e-6f;
+			return float4( In.vDepthUV0.xxx / safeDepthY, 1.0f );
 		}
 	]]
 
@@ -716,7 +725,8 @@ PixelShader =
 		{
 			float4 vColor = tex2D( DiffuseMap, In.vDepthUV0.zw );
 			clip( vColor.a - 0.5f );
-			return float4( In.vDepthUV0.xxx / In.vDepthUV0.y, 1.0f );
+			float safeDepthY = ( abs( In.vDepthUV0.y ) > 1e-6f ) ? In.vDepthUV0.y : 1e-6f;
+			return float4( In.vDepthUV0.xxx / safeDepthY, 1.0f );
 		}
 	]]
 

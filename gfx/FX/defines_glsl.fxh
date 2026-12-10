@@ -54,7 +54,7 @@ float4 texCUBElod( samplerCube tex, float4 UV_Lod )
 
 //#define tex2Dproj shadow2DProj
 #define sampler2DShadow sampler2D
-#define tex2Dproj(samp,uv_proj) tex2Dlod0(samp, (uv_proj).xy / (uv_proj).w)
+#define tex2Dproj(samp,uv_proj) tex2Dlod0(samp, (uv_proj).xy / (( abs((uv_proj).w) > 1e-6 ) ? (uv_proj).w : 1e-6))
 
 #define ddx dFdx
 #define ddy dFdy
@@ -112,7 +112,11 @@ mat3 mul( mat3 X, mat3 Y )
 
 #define trunc floor
 
-#define fmod_loop( X, Y ) mod( X, Y )
+float fmod_loop( float x, float y )
+{
+	float safeY = ( abs( y ) > 1e-6 ) ? y : 1.0;
+	return x - safeY * floor( x / safeY );
+}
 #define fmod( X, Y ) mod( X, Y )
 
 #define GetMatrixData( Matrix, row, col ) ( Matrix [ col ] [ row ] )

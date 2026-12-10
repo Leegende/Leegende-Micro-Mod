@@ -188,7 +188,7 @@ VertexShader =
             float2 pos = VertexIn.position.xy * QuadOffset_Scale_IsDetail.z + QuadOffset_Scale_IsDetail.xy;
         
             float vSatPosZ = saturate( VertexIn.position.z );
-            float vUseAltHeight = vSatPosZ * vSnap[ int( VertexIn.position.z - 1.0f ) ];
+            float vUseAltHeight = vSatPosZ * vSnap[ clamp( int( VertexIn.position.z - 1.0f ), 0, 3 ) ];
         
             pos += vUseAltHeight 
                 * float2( 1.0f - VertexIn.position.w, VertexIn.position.w )

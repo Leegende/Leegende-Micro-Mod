@@ -117,7 +117,7 @@ PixelShader =
 		
 		float H = 0.0;
 		float S = 0.0;
-		if (diff != 0.0)
+		if (diff > 1e-6f && Cmax > 1e-6f)
 		{
 			S = diff / Cmax;
 			
@@ -208,18 +208,24 @@ PixelShader =
 	float3 Levels( float3 vInColor, float vMinInput, float vMaxInput )
 	{
 		float3 vRet = saturate( vInColor - vMinInput );
-		vRet /= vMaxInput - vMinInput;
+		float vDenom = vMaxInput - vMinInput;
+		vDenom = ( abs( vDenom ) > 1e-5f ) ? vDenom : 1e-5f;
+		vRet /= vDenom;
 		return saturate( vRet );
 	}
 
 	float Levels( float vInValue, float vMinValue, float vMaxValue )
 	{
-		return saturate( ( vInValue - vMinValue ) / ( vMaxValue - vMinValue ) );
+		float vDenom = vMaxValue - vMinValue;
+		vDenom = ( abs( vDenom ) > 1e-5f ) ? vDenom : 1e-5f;
+		return saturate( ( vInValue - vMinValue ) / vDenom );
 	}
 
 	float cam_distance( float vMin, float vMax )
 	{
-		return ( clamp( vCamPos.y, vMin, vMax ) - vMin ) / ( vMax - vMin );
+		float vDenom = vMax - vMin;
+		vDenom = ( abs( vDenom ) > 1e-5f ) ? vDenom : 1e-5f;
+		return ( clamp( vCamPos.y, vMin, vMax ) - vMin ) / vDenom;
 	}
 
 	float GetFoW( float3 vPos, in sampler2D TexFoW )
@@ -421,7 +427,9 @@ PixelShader =
 	float DayNightFactor( float3 vGlobeNormal, float vMin, float vMax )
 	{
 		float vDot = dot( vGlobeNormal, DayNight_Hour_SunDir.yzw );
-		return saturate( ( vDot - vMin ) / ( vMax - vMin ) ) * vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.w;
+		float vDenom = vMax - vMin;
+		vDenom = ( abs( vDenom ) > 1e-5f ) ? vDenom : 1e-5f;
+		return saturate( ( vDot - vMin ) / vDenom ) * vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.w;
 	}
 
 
@@ -762,33 +770,38 @@ PixelShader =
 
 	float3 CalculateWrappedSunDirection( float3 vWorldPos )
 	{
-		float fSun = floor(vWorldPos.x/MAP_SIZE_X * numPoints);
-		float fSun2 = (fSun + 1) % numPoints; // Will wrap around
-		float3 p1 = Points[int(fSun)];
-		float3 p2 = Points[int(fSun2)];
+		float wrappedX = fmod_loop( vWorldPos.x, MAP_SIZE_X );
+		int iSun = clamp( int( floor( ( wrappedX / MAP_SIZE_X ) * numPoints ) ), 0, numPoints - 1 );
+		int iSun2 = ( iSun + 1 ) % numPoints; // Will wrap around
+		float3 p1 = Points[iSun];
+		float3 p2 = Points[iSun2];
 
-		if ( vWorldPos.x - p1.x > MAP_SIZE_X * 0.5 )
+		if ( wrappedX - p1.x > MAP_SIZE_X * 0.5 )
 			p1.x += MAP_SIZE_X;
-		else if ( vWorldPos.x - p1.x < -MAP_SIZE_X * 0.5 )
+		else if ( wrappedX - p1.x < -MAP_SIZE_X * 0.5 )
 			p1.x -= MAP_SIZE_X;
 
-		if ( vWorldPos.x - p2.x > MAP_SIZE_X * 0.5 )
+		if ( wrappedX - p2.x > MAP_SIZE_X * 0.5 )
 			p2.x += MAP_SIZE_X;
-		else if ( vWorldPos.x - p2.x < -MAP_SIZE_X * 0.5 )
+		else if ( wrappedX - p2.x < -MAP_SIZE_X * 0.5 )
 			p2.x -= MAP_SIZE_X;
 
+		float segLen = max( abs( p1.x - p2.x ), 1e-4f );
 		float3 vSourcePos;
-		if(fSun < fSun2){
-			float lerpFactor = length( vWorldPos.x - p1.x ) / length(p1.x - p2.x);
+		if(iSun < iSun2){
+			float lerpFactor = abs( wrappedX - p1.x ) / segLen;
 			lerpFactor = smoothstep(0, 1, lerpFactor);
 			vSourcePos = lerp( p1, p2, lerpFactor );
 		}else{
-			float lerpFactor = length( vWorldPos.x - p2.x ) / length(p1.x - p2.x);
+			float lerpFactor = abs( wrappedX - p2.x ) / segLen;
 			lerpFactor = smoothstep(0, 1, lerpFactor);
 			vSourcePos = lerp( p2, p1, lerpFactor );
 		}
 		vSourcePos.x -= 400;
-		return normalize(vWorldPos - vSourcePos);
+		float3 wrappedWorldPos = float3( wrappedX, vWorldPos.y, vWorldPos.z );
+		float3 delta = wrappedWorldPos - vSourcePos;
+		float len2 = dot( delta, delta );
+		return ( len2 > 1e-8f ) ? ( delta * rsqrt( len2 ) ) : float3( 0.0f, -1.0f, 0.0f );
 	}
 	#endif
 
@@ -1160,7 +1173,7 @@ PixelShader =
 		float vGBCamDistCh2 = saturate( ( vGBCamDist * int( 1.0f - vCamDistOverride.y ) ) + vCamDistOverride.y );
 
 		// Split UV to correct offset in height, as 1st channel is the top half part of the texture, and 2nd channel is bottom half
-		float HalfPix = 0.5f / GB_TextureHeight;
+		float HalfPix = 0.5f / max( GB_TextureHeight, 1.0f );
 		vUV.y *= 0.5f - HalfPix;
 		float2 vUV2 = float2( vUV.x, vUV.y + 0.5f );
 
@@ -1283,7 +1296,7 @@ PixelShader =
 	{
 		// Since the gradient border texture is divided in two vertically, we need to map the UV to the expected part
 
-		float HalfPix = 0.5f / GB_TextureHeight;
+		float HalfPix = 0.5f / max( GB_TextureHeight, 1.0f );
 		float2 GBUV = float2(UV.x, UV.y * 0.5f - HalfPix);
 		
 		float4 Sample = tex2D( Texture2, GBUV );
@@ -1401,7 +1414,7 @@ PixelShader =
 		float dx = fwidth( uv.x * TEXELS_PER_TILE );
 		float dy = fwidth( uv.y * TEXELS_PER_TILE );
 	    float d = max( dot(dx, dx), dot(dy, dy) );
-		return 0.5 * log2( d );
+		return 0.5 * log2( max( d, 1e-8 ) );
 	#else
 		return 3.0f;
 	#endif //PIXEL_SHADER
@@ -1412,7 +1425,7 @@ PixelShader =
 	    float2 dx = ddx( uv * TEXELS_PER_TILE );
 	    float2 dy = ddy( uv * TEXELS_PER_TILE );
 	    float d = max( dot(dx, dx), dot(dy, dy) );
-	    return 0.5f * log2( d );
+	    return 0.5f * log2( max( d, 1e-8f ) );
 	#endif //PDX_OPENGL
 	}
 

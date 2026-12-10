@@ -3,7 +3,7 @@
 #define PDX_POSITION SV_POSITION
 #define PDX_COLOR SV_TARGET
 
-#define mod( X, Y ) ( X % Y )
+#define mod( X, Y ) ( (X) - (Y) * floor( (X) / (Y) ) )
 
 #define FIX_FLIPPED_UV( X ) ( X )
 #define FLIP_TEXTURE_V( vCoordinate ) ( vCoordinate )
@@ -51,7 +51,7 @@ STextureSamplerCube CreateSamplerCube( TextureCube Texture, SamplerState Sampler
 #define tex2Dlod(samp,uv_lod) samp._Texture.SampleLevel(samp._Sampler, (uv_lod).xy, (uv_lod).w)
 #define tex2Dlod0(samp,uv_lod) samp._Texture.SampleLevel(samp._Sampler, (uv_lod).xy, 0)
 #define tex2Dbias(samp,uv_bias) samp._Texture.SampleBias(samp._Sampler, (uv_bias).xy, (uv_bias).w)
-#define tex2Dproj(samp,uv_proj) samp._Texture.SampleLevel(samp._Sampler, (uv_proj).xy / (uv_proj).w, 0)
+#define tex2Dproj(samp,uv_proj) samp._Texture.SampleLevel(samp._Sampler, (uv_proj).xy / (( abs((uv_proj).w) > 1e-6f ) ? (uv_proj).w : 1e-6f), 0)
 #define tex2Dgrad(samp,uv,ddx,ddy) samp._Texture.SampleGrad(samp._Sampler, uv, ddx, ddy)
 
 #define texCUBE(samp,uv) samp._Texture.Sample(samp._Sampler, uv)
@@ -60,5 +60,6 @@ STextureSamplerCube CreateSamplerCube( TextureCube Texture, SamplerState Sampler
 
 float fmod_loop( float x, float y )
 {
-  return x - y * floor( x / y );
+	float safeY = ( abs( y ) > 1e-6f ) ? y : 1.0f;
+	return x - safeY * floor( x / safeY );
 }

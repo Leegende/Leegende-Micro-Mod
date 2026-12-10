@@ -7,8 +7,6 @@
  tungsten: "£tungsten_resource_texticon  Tungsten"
  coal: "£coal_resource_texticon  Coal"
  
- state_resource_coal: "$coal$"
- temporary_state_resource_coal: "$coal$"
  
  #PRODUCTION_MATERIALS_OIL: "$oil$"
  #PRODUCTION_MATERIALS_ALUMINIUM: "$aluminium$"
@@ -26,7 +24,6 @@
  
  local_resources_coal_factor: "£coal_gain_efficiency_modifier_texticon  Coal Gain Efficiency"
  MODIFIER_FACTORY_ENERGY_CONSUMPTION: "£factory_energy_consumption_modifier_texticon  Factory Energy Consumption"
- MODIFIER_LOCAL_FACTORY_ENERGY_CONSUMPTION: "£factory_energy_consumption_modifier_texticon  Local Factories Energy Consumption"
  PRODUCTION_STATE_ENERGY_USAGE_FACTORIES: "£factory_energy_consumption_modifier_texticon  Factory Energy Usage: $VALUE|H$"
  PRODUCTION_STATE_ENERGY_EFFICIENCY: "£factory_energy_consumption_modifier_texticon  Energy Efficiency: $VALUE|H$"
  MODIFIER_ENERGY_GAIN_FACTOR: "£energy_gain_per_coal_modifier_texticon  Energy Gain per Coal"

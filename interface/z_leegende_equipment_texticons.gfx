@@ -427,12 +427,6 @@ spriteTypes = {
 	}
 	
 	spriteType = {
-		name = "GFX_carrier_plane_equipment_texticon"
-		texturefile = "gfx/texticons/equipment/carrier_plane_equipment_texticon.dds"
-		legacy_lazy_load = no
-	}
-	
-	spriteType = {
 		name = "GFX_transport_plane_equipment_texticon"
 		texturefile = "gfx/texticons/equipment/transport_plane_equipment_texticon.dds"
 		legacy_lazy_load = no
