@@ -3,6 +3,32 @@ do
 		return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
 	end
 
+	local function is_int(v)
+		return is_finite_number(v) and math.floor(v) == v
+	end
+
+	local function safe_get(tbl, k)
+		if type(tbl) ~= "table" then
+			return nil
+		end
+		local v = rawget(tbl, k)
+		if v ~= nil then
+			return v
+		end
+		local ok, idx_v = pcall(function() return tbl[k] end)
+		if ok then
+			return idx_v
+		end
+		return nil
+	end
+
+	local function safe_set(tbl, k, v)
+		if type(tbl) ~= "table" then
+			return false
+		end
+		return pcall(function() tbl[k] = v end)
+	end
+
 	local function validate_table(t, expected_len, allow_var_len, stride)
 		local n = #t
 		if allow_var_len then
@@ -20,21 +46,24 @@ do
 		return true
 	end
 
-	local function set_gfx(category, key, value, allow_var_len, stride)
+	local function set_gfx(category, key, value, allow_var_len, stride, require_int)
 		if type(NDefines_Graphics) ~= "table" then
 			return
 		end
-		local cat = rawget(NDefines_Graphics, category)
+		local cat = safe_get(NDefines_Graphics, category)
 		if type(cat) ~= "table" then
 			return
 		end
-		local cur = rawget(cat, key)
+		local cur = safe_get(cat, key)
 		if cur == nil or type(cur) ~= type(value) then
 			return
 		end
 
 		if type(value) == "number" then
 			if not is_finite_number(value) then
+				return
+			end
+			if require_int and not is_int(value) then
 				return
 			end
 		elseif type(value) == "table" then
@@ -45,23 +74,53 @@ do
 			return
 		end
 
-		cat[key] = value
+		safe_set(cat, key, value)
 	end
 
 	local function raise_gfx_min(category, key, min_value)
 		if type(NDefines_Graphics) ~= "table" or not is_finite_number(min_value) then
 			return
 		end
-		local cat = rawget(NDefines_Graphics, category)
+		local cat = safe_get(NDefines_Graphics, category)
 		if type(cat) ~= "table" then
 			return
 		end
-		local cur = rawget(cat, key)
+		local cur = safe_get(cat, key)
 		if not is_finite_number(cur) then
 			return
 		end
 		if cur < min_value then
-			cat[key] = min_value
+			safe_set(cat, key, min_value)
+		end
+	end
+
+	local function ensure_pair_lt(category, low_key, high_key, min_gap)
+		if type(NDefines_Graphics) ~= "table" or not is_finite_number(min_gap) or min_gap <= 0 then
+			return
+		end
+		local cat = safe_get(NDefines_Graphics, category)
+		if type(cat) ~= "table" then
+			return
+		end
+		local low_val = safe_get(cat, low_key)
+		local high_val = safe_get(cat, high_key)
+		if is_finite_number(low_val) and is_finite_number(high_val) and high_val <= low_val then
+			safe_set(cat, high_key, low_val + min_gap)
+		end
+	end
+
+	local function ensure_pair_le(category, min_key, max_key)
+		if type(NDefines_Graphics) ~= "table" then
+			return
+		end
+		local cat = safe_get(NDefines_Graphics, category)
+		if type(cat) ~= "table" then
+			return
+		end
+		local min_val = safe_get(cat, min_key)
+		local max_val = safe_get(cat, max_key)
+		if is_finite_number(min_val) and is_finite_number(max_val) and max_val < min_val then
+			safe_set(cat, max_key, min_val)
 		end
 	end
 
@@ -251,5 +310,35 @@ do
 			320.0 / 360.0, 0.92, 0.95,
 			0.0 / 360.0, 0.00, 0.85,
 		}, true, 3)
+
+		-- Post-configuration C++ cross-define invariants (safe even if another mod partially locked a define)
+		ensure_pair_lt("NGraphics", "PROVINCE_BORDER_FADE_NEAR", "PROVINCE_BORDER_FADE_FAR", 1.0)
+		ensure_pair_lt("NGraphics", "STATE_BORDER_FADE_NEAR", "STATE_BORDER_FADE_FAR", 1.0)
+		ensure_pair_lt("NGraphics", "TREE_FADE_NEAR", "TREE_FADE_FAR", 1.0)
+		ensure_pair_lt("NGraphics", "GRADIENT_BORDERS_FIELD_COUNTRY_LOW", "GRADIENT_BORDERS_FIELD_COUNTRY_HIGH", 1.0)
+		ensure_pair_lt("NGraphics", "MAP_ICONS_GROUP_CAM_DISTANCE", "MAP_ICONS_STATE_GROUP_CAM_DISTANCE", 1.0)
+		ensure_pair_lt("NGraphics", "MAP_ICONS_STATE_GROUP_CAM_DISTANCE", "MAP_ICONS_STRATEGIC_GROUP_CAM_DISTANCE", 1.0)
+		ensure_pair_lt("NInterface", "MIN_FOCUS_TREE_ZOOM", "MAX_FOCUS_TREE_ZOOM", 0.05)
+		ensure_pair_le("NGraphics", "MIN_TRAIN_WAGON_COUNT", "MAX_TRAIN_WAGON_COUNT")
+
+		raise_gfx_min("NGraphics", "WEATHER_DISTANCE_FADE_LENGTH", 1)
+		raise_gfx_min("NGraphics", "WEATHER_ZOOM_IN_FADE_LENGTH", 1)
+		raise_gfx_min("NGraphics", "DRAW_SHADOWS_FADE_LENGTH", 1)
+		raise_gfx_min("NGraphics", "DRAW_FOW_FADE_LENGTH", 1)
+		raise_gfx_min("NGraphics", "BLOOM_WIDTH", 0.1)
+		raise_gfx_min("NGraphics", "DAY_NIGHT_FEATHER", 0.001)
+		raise_gfx_min("NGraphics", "GRADIENT_BORDERS_REFRESH_FREQ", 0.01)
+		raise_gfx_min("NAirGfx", "AIRPLANES_CURVE_POINT_DENSITY", 0.1)
+		raise_gfx_min("NGraphics", "TRAIN_MAP_SPEED", 0.1)
+
+		local n_gfx = safe_get(NDefines_Graphics, "NGraphics")
+		if type(n_gfx) == "table" then
+			local tt = safe_get(n_gfx, "TUNNELBANA_TIMETABLE")
+			if type(tt) == "table" and #tt == 2 and is_finite_number(tt[1]) and is_finite_number(tt[2]) then
+				if tt[1] < 1000 or tt[2] <= tt[1] then
+					safe_set(n_gfx, "TUNNELBANA_TIMETABLE", { 90000, 180000 })
+				end
+			end
+		end
 	end)
 end

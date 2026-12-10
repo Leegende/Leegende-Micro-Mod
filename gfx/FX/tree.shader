@@ -315,7 +315,7 @@ PixelShader =
 	[[	
 		float3 ApplySnowTree( float3 vColor, float3 vPos, inout float3 vNormal, float4 vFoWColor, float vCrownHeight, out float vSnowAlpha )
 		{
-			vNormal = normalize( vNormal );
+			vNormal = SafeNormalize3( vNormal, float3( 0.0f, 1.0f, 0.0f ) );
 			float vIsSnow = GetSnow( vFoWColor );
 			if ( vIsSnow <= 0.0f )
 			{
@@ -331,7 +331,7 @@ PixelShader =
 			float3 vTreeSnowColor = float3( 0.78f, 0.83f, 0.90f );
 			float vSnowBlend = vCoverage * 0.68f;
 			vColor = lerp( vColor, vTreeSnowColor, vSnowBlend );
-			vNormal = normalize( lerp( vNormal, float3( 0.0f, 1.0f, 0.0f ), vCoverage * 0.35f ) );
+			vNormal = SafeNormalize3( lerp( vNormal, float3( 0.0f, 1.0f, 0.0f ), vCoverage * 0.35f ), float3( 0.0f, 1.0f, 0.0f ) );
 			vSnowAlpha = vSnowBlend;
 			return vColor;
 		}
@@ -365,9 +365,10 @@ PixelShader =
 
 			vColor *= lerp( 0.78f, 1.14f, vCrownHeight );
 		
-			float3 vNormalSample = normalize( tex2D( NormalMap, In.vTexCoord0_TintUV.xy  ).rgb - 0.5f );
-			float3x3 TBN = Create3x3( normalize( In.vTangent ), normalize( In.vBitangent ), normalize( In.vNormal ) );
-			float3 vNormal = mul( vNormalSample, TBN );	
+			float3 vInNormal = SafeNormalize3( In.vNormal, float3( 0.0f, 1.0f, 0.0f ) );
+			float3 vNormalSample = SafeNormalize3( tex2D( NormalMap, In.vTexCoord0_TintUV.xy ).rgb - 0.5f, float3( 0.0f, 0.0f, 1.0f ) );
+			float3x3 TBN = Create3x3( SafeNormalize3( In.vTangent, float3( 1.0f, 0.0f, 0.0f ) ), SafeNormalize3( In.vBitangent, float3( 0.0f, 0.0f, 1.0f ) ), vInNormal );
+			float3 vNormal = SafeNormalize3( mul( vNormalSample, TBN ), vInNormal );
 			
 			float vSnowAlpha = 0;
 			float4 vFoWColor = GetMudSnowColor( In.vPos, SnowMudData );
@@ -382,7 +383,7 @@ PixelShader =
 			float vRoughness 	= lerp( TREE_ROUGHNESS, 0.62f, vSnowAlpha );
 			float3 vPos = In.vPos.xyz;
 		
-			float3 vToCamDir = normalize(vCamPos - vPos);
+			float3 vToCamDir = SafeNormalize3( vCamPos - vPos, float3( 0.0f, 1.0f, 0.0f ) );
 			LightingProperties lightingProperties;
 			lightingProperties._WorldSpacePos = vPos;
 			lightingProperties._ToCameraDir = vToCamDir;
@@ -434,6 +435,7 @@ PixelShader =
 			vColor.rgb = DayNightCached( vColor.rgb, vNightFactor );
 
 			DebugReturn(vColor, lightingProperties, fShadowTerm);
+			vColor = max( vColor, vec3( 0.0f ) );
 			return float4( vColor, vTreeFade );
 		}
 	]]

@@ -3,44 +3,52 @@ spriteTypes = {
 		name = "GFX_theatre_dropdown_bottom"
 		texturefile = "gfx/interface/theater/theatre_dropdown_bottom.dds"
 		noOfFrames = 4
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_theatre_naval_control_panel"
 		texturefile = "gfx/interface/theater/theatre_naval_control_panel.dds"
 		noOfFrames = 3
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_theatre_dropdown_middle"
 		texturefile = "gfx/interface/theater/theatre_dropdown_middle.dds"
 		noOfFrames = 4
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_selected_theatre_frame"
 		texturefile = "gfx/interface/theater/selected_theatre_frame.dds"
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_assign_group_button"
 		texturefile = "gfx/interface/theater/assign_group_button.dds"
 		noOfFrames = 4
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_theater_group_bg"
 		texturefile = "gfx/interface/theater/theater_group_bg.dds"
 		noOfFrames = 5
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_theater_group_assign_btn"
 		texturefile = "gfx/interface/theater/theater_group_assign_btn.dds"
+		legacy_lazy_load = no
 	}
 
 	spriteType = {
 		name = "GFX_theater_group_settings_btn"
 		texturefile = "gfx/interface/theater/theater_group_settings_btn.dds"
+		legacy_lazy_load = no
 	}
 }

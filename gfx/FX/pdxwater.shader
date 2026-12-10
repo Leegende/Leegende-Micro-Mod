@@ -233,7 +233,8 @@ PixelShader =
 			vIceFade *= vMapLimitFade;
 			
 			vIceFade = saturate( ( vIceFade-0.3f ) * 10.0f );
-			vNormal = normalize( lerp( vNormal, normalize( vIceDiffuse.rbg - 0.5f ), vIceFade ) );
+			float3 vIceNormal = SafeNormalize3( vIceDiffuse.rbg - 0.5f, float3( 0.0f, 1.0f, 0.0f ) );
+			vNormal = SafeNormalize3( lerp( vNormal, vIceNormal, vIceFade ), float3( 0.0f, 1.0f, 0.0f ) );
 		
 			float3 vIceColor = ICE_COLOR * vIceDiffuse.a;
 			vColor = lerp( vColor, vIceColor, vIceFade );
@@ -268,7 +269,7 @@ PixelShader =
 			float vSpecMap = tex2D( SpecularMap, Input.uv ).a;
 			normal.y += ( 1.0f - vSpecMap );
 			normal.xz *= vSpecMap;
-			normal = normalize( normal );
+			normal = SafeNormalize3( normal, float3( 0.0f, 1.0f, 0.0f ) );
 
 			float3 vGlobeNormal = CalcGlobeNormal( Input.pos.xz );
 			float vNightFactor = DayNightFactor( vGlobeNormal );
@@ -282,7 +283,7 @@ PixelShader =
 
 			float2 vRefractionDistortion = normal.xz * vRefractionScale * 1.80f;
 
-			float3 vEyeDir = normalize( Input.pos - vCamPos.xyz );
+			float3 vEyeDir = SafeNormalize3( Input.pos - vCamPos.xyz, float3( 0.0f, -1.0f, 0.0f ) );
 			float3 reflection = reflect( vEyeDir, normal );
 
 			float vSpecularIntensity = 0.000f;

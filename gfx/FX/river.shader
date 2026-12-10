@@ -256,7 +256,7 @@ PixelShader =
 			               vSnowAlpha );
 
 			vNormal.y += lerp(20.0f, 1.0f, waterSideAlpha) * vSnowAlpha;
-			vNormal = normalize( vNormal );
+			vNormal = SafeNormalize3( vNormal, float3( 0.0f, 1.0f, 0.0f ) );
 		
 			vOutSpecGloss = vSnowAlpha;
 		
@@ -306,7 +306,7 @@ PixelShader =
 		
 			SampleWater( Input.vUV, vUVMultipliers, vTimeDirectionSeasonLerp.x * vTimeDirectionSeasonLerp.y * 0.05f, vTimeMultipliers, B, M, waterNormal, LeanTexture1, LeanTexture2 );
 			
-			float3 vToCamDir = normalize( vCamPos - Input.vPrePos_Fade.xyz );
+			float3 vToCamDir = SafeNormalize3( vCamPos - Input.vPrePos_Fade.xyz, float3( 0.0f, 1.0f, 0.0f ) );
 			float3 Hraw = vToCamDir.xzy + float3( 0.0f, 0.0f, -1.0f );
 			float Hlen2 = dot( Hraw, Hraw );
 			float3 H = ( Hlen2 > 1e-8f ) ? ( Hraw * rsqrt( Hlen2 ) ) : float3( 0.0f, 0.0f, -1.0f );

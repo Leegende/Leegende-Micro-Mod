@@ -90,6 +90,7 @@ PixelShader =
 		static const float CubeSize = 32.0;
 		float3 SampleColorCube(float3 aColor)
 		{	
+			aColor = saturate( aColor );
 			float scale = (CubeSize - 1.0) / CubeSize;
 			float offset = 0.5 / CubeSize;
 			
@@ -204,10 +205,10 @@ PixelShader =
 		
 		float4 main( VS_OUTPUT_BLOOM Input ) : PDX_COLOR
 		{
-			float3 color = tex2Dlod0( MainScene, Input.uv ).rgb;
+			float3 color = clamp( tex2Dlod0( MainScene, Input.uv ).rgb, vec3( 0.0f ), vec3( 65504.0f ) );
 			
 		#ifdef BLOOM
-			float3 bloom = tex2Dlod0( RestoreBloom, Input.uv * BloomToScreenScale ).rgb;
+			float3 bloom = clamp( tex2Dlod0( RestoreBloom, Input.uv * BloomToScreenScale ).rgb, vec3( 0.0f ), vec3( 65504.0f ) );
 			color = bloom.rgb + color; // todo * bloomscale?
 		#endif
 		

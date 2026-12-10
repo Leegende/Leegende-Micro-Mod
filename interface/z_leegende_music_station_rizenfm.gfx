@@ -3,5 +3,6 @@ spriteTypes = {
 		name = "GFX_rizenfm_album_art"
 		texturefile = "gfx/GFX_rizenfm_album_art.dds"
 		noOfFrames = 2
+		legacy_lazy_load = no
 	}
 }

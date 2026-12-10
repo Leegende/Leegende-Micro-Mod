@@ -91,7 +91,7 @@ PixelShader =
 	[[
 		float4 main( VS_OUTPUT_BLOOM Input ) : PDX_COLOR
 		{
-			float3 color = tex2Dlod0( BloomSource, Input.uvBloom ).rgb * Weight0;
+			float3 color = clamp( tex2Dlod0( BloomSource, Input.uvBloom ).rgb, vec3( 0.0f ), vec3( 65504.0f ) ) * Weight0;
 			return float4(color, 1.0);
 		}
 	]]

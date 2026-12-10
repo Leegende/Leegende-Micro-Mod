@@ -278,7 +278,7 @@ PixelShader =
             float vSpec = 0.0f;
 
             // RotateVectorByVector((0, 1, 0), terrain_normal) == terrain_normal
-            float3 normal = normalize( terrain_normal );
+            float3 normal = SafeNormalize3( terrain_normal, float3( 0.0f, 1.0f, 0.0f ) );
 
             float4 TerrainColor = tex2D( TerrainColorTint, Input.uv2 );
 
@@ -299,7 +299,7 @@ PixelShader =
             LightingProperties lightingProperties;
             lightingProperties._WorldSpacePos = Input.prepos;
         #if defined(PDX_DEBUG_SUN_LIGHT) || defined(PDX_DEBUG_SUN_LIGHT_WITH_SHADOW)
-            lightingProperties._ToCameraDir = normalize(vCamPos - Input.prepos);
+            lightingProperties._ToCameraDir = SafeNormalize3( vCamPos - Input.prepos, float3( 0.0f, 1.0f, 0.0f ) );
         #else
             lightingProperties._ToCameraDir = vec3(0.0);
         #endif
@@ -349,7 +349,7 @@ PixelShader =
         {
             clip( WATER_HEIGHT - Input.prepos.y + TERRAIN_WATER_CLIP_HEIGHT );
 
-            float3 normal = normalize( tex2D( HeightNormal,Input.uv2 ).rbg - 0.5f );
+            float3 normal = SafeNormalize3( tex2D( HeightNormal, Input.uv2 ).rbg - 0.5f, float3( 0.0f, 1.0f, 0.0f ) );
             float3 diffuse = tex2D( TerrainDiffuse, Input.uv2 * float2(( MAP_SIZE_X / 32.0f ), ( MAP_SIZE_Y / 32.0f ) ) ).rgb;
 
             float3 waterColorTint = tex2D( TerrainColorTint, Input.uv2 ).rgb;     

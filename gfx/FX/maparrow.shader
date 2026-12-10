@@ -258,7 +258,7 @@ PixelShader =
 		vWaterValue = 0;
 
 		// Calculate heightmap normal
-		float3 normal = normalize( tex2D( HeightNormal, vUvTerrain ).rbg - 0.5f );
+		float3 normal = SafeNormalize3( tex2D( HeightNormal, vUvTerrain ).rbg - 0.5f, float3( 0.0f, 1.0f, 0.0f ) );
 
 	#ifdef NO_SHADER_TEXTURE_LOD
 		return normal;
@@ -302,14 +302,14 @@ PixelShader =
 
 		// Interpolate between water and land normal
 		terrain_normal = lerp( terrain_normal, water_normal, vWaterValue );
-		terrain_normal = normalize( terrain_normal );
+		terrain_normal = SafeNormalize3( terrain_normal, float3( 0.0f, 1.0f, 0.0f ) );
 
 		// Blend normals
 		float3 zaxis = normal; //normal
 		float3 xaxis = cross( zaxis, float3( 0, 0, 1 ) ); //tangent
 		float xlen2 = dot( xaxis, xaxis );
 		xaxis = ( xlen2 > 1e-8f ) ? ( xaxis * rsqrt( xlen2 ) ) : float3( 1.0f, 0.0f, 0.0f );
-		float3 yaxis = normalize( cross( xaxis, zaxis ) ); //bitangent
+		float3 yaxis = SafeNormalize3( cross( xaxis, zaxis ), float3( 0.0f, 1.0f, 0.0f ) ); //bitangent
 		normal = xaxis * terrain_normal.x + zaxis * terrain_normal.y + yaxis * terrain_normal.z;
 		return normal;
 	#endif
@@ -319,7 +319,7 @@ PixelShader =
 	{
 		LightingProperties lightingProperties;
 		lightingProperties._WorldSpacePos = prepos;
-		lightingProperties._ToCameraDir = normalize(vCamPos - prepos);
+		lightingProperties._ToCameraDir = SafeNormalize3( vCamPos - prepos, float3( 0.0f, 1.0f, 0.0f ) );
 		lightingProperties._Normal = vNormal;
 		lightingProperties._Diffuse = vColor.rgb;
 		lightingProperties._Glossiness = 0.05f;

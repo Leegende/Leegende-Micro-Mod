@@ -35,6 +35,12 @@ ConstantBuffer( 0, 0 )
 
 Code
 [[
+	float3 SafeNormalize3( float3 v, float3 fallback )
+	{
+		float len2 = dot( v, v );
+		return ( len2 > 1e-12f ) ? ( v * rsqrt( len2 ) ) : fallback;
+	}
+
 	float ToGamma(float aLinear)
 	{
 		return pow(max(aLinear, 0.0f), 0.45);
@@ -62,7 +68,7 @@ Code
 		float3 xaxis = cross( zaxis, float3( 0, 0, 1 ) ); //tangent
 		float xlen2 = dot( xaxis, xaxis );
 		xaxis = ( xlen2 > 1e-8f ) ? ( xaxis * rsqrt( xlen2 ) ) : float3( 1.0f, 0.0f, 0.0f );
-		float3 yaxis = normalize( cross( xaxis, zaxis ) ); //bitangent
+		float3 yaxis = SafeNormalize3( cross( xaxis, zaxis ), float3( 0.0f, 1.0f, 0.0f ) ); //bitangent
 		return xaxis * v2.x + zaxis * v2.y + yaxis * v2.z;
 	}
 
@@ -291,9 +297,9 @@ PixelShader =
 		if( vMudCurrent > 0.0f )
 		{
 	#endif
-			float3 vMudNormal = normalize( vMudNormalSpec.rbg - 0.5 );
-			vMudNormal = normalize( RotateVectorByVector( vMudNormal, vNormal ) );
-			vNormal = normalize( lerp( vNormal, vMudNormal, vMudCurrent ) );
+			float3 vMudNormal = SafeNormalize3( vMudNormalSpec.rbg - 0.5, float3( 0.0f, 1.0f, 0.0f ) );
+			vMudNormal = SafeNormalize3( RotateVectorByVector( vMudNormal, vNormal ), vNormal );
+			vNormal = SafeNormalize3( lerp( vNormal, vMudNormal, vMudCurrent ), vNormal );
 			vGlossiness = lerp( vGlossiness, vMudDiffuseGloss.a, vMudCurrent );
 			vSpec = lerp( vSpec, vMudNormalSpec.a, vMudCurrent );
 
@@ -337,9 +343,9 @@ PixelShader =
 		float vFrostEffect = SNOW_FROST_MIN_EFFECT * lerp( 0.70f, 1.0f, vCamDist ) * vMinSnow;
 		vColor = lerp( vColor, vSnowTexture.a * SNOW_COLOR, vSnowAlphaOut * saturate( vSnowAlpha + vFrostEffect ) );
 
-		float3 vSnowNormal = normalize( vSnowTexture.rbg - 0.5f );
-		vSnowNormal = normalize( RotateVectorByVector( vSnowNormal, vNormal ) );
-		vNormal = normalize(lerp( vNormal, vSnowNormal, vSnowAlpha )); // mah physics!
+		float3 vSnowNormal = SafeNormalize3( vSnowTexture.rbg - 0.5f, float3( 0.0f, 1.0f, 0.0f ) );
+		vSnowNormal = SafeNormalize3( RotateVectorByVector( vSnowNormal, vNormal ), vNormal );
+		vNormal = SafeNormalize3( lerp( vNormal, vSnowNormal, vSnowAlpha ), vNormal ); // mah physics!
 
 		vSnowAlphaOut = vSnowAlpha;
 		vGlossiness += vSnowTexture.a * vSnowAlpha * SNOW_SPEC_GLOSS_MULT;
@@ -371,7 +377,7 @@ PixelShader =
 
 	float3 UnpackNormal( in sampler2D NormalTex, float2 uv )
 	{
-		float3 vNormalSample = normalize( tex2D( NormalTex, uv ).rgb - 0.5f );
+		float3 vNormalSample = SafeNormalize3( tex2D( NormalTex, uv ).rgb - 0.5f, float3( 0.0f, 0.0f, 1.0f ) );
 		vNormalSample.g = -vNormalSample.g;
 		return vNormalSample;
 	}
@@ -408,9 +414,9 @@ PixelShader =
 		vGlobeNormal.y = clamp( abs( vGlobeNormal.z ), GLOBE_NORMAL_LIMIT, 1.0f );
 		vGlobeNormal.z = vTemp;
 		vGlobeNormal.x = -vGlobeNormal.x;
-		vGlobeNormal = normalize( vGlobeNormal );
+		vGlobeNormal = SafeNormalize3( vGlobeNormal, float3( 0.0f, 1.0f, 0.0f ) );
 		vNormal = RotateVectorByVector( vNormal, vGlobeNormal );
-		return lerp( vOrigNormal, normalize( vNormal ), vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.w );
+		return lerp( vOrigNormal, SafeNormalize3( vNormal, vOrigNormal ), vFoWOpacity_FoWTime_SnowMudFade_MaxGameSpeed.w );
 	}
 
 	float3 CalcGlobeNormal( float2 vWorldXZ )
@@ -421,7 +427,7 @@ PixelShader =
 		y = -cos( y * 3.1415f );
 		float xzLen = 1.0f - abs( y );
 		float3 vGlobeNormal = float3( sin( x * 6.2831f ) * xzLen, y, cos( x * 6.2831f ) * xzLen );
-		return normalize( vGlobeNormal );
+		return SafeNormalize3( vGlobeNormal, float3( 0.0f, 1.0f, 0.0f ) );
 	}
 
 	float DayNightFactor( float3 vGlobeNormal, float vMin, float vMax )
@@ -705,7 +711,7 @@ PixelShader =
 		lerpFactor = smoothstep(0.5, 1.0, lerpFactor);
 		vSourcePos = lerp( vSourcePos, vSecondSourcePos, lerpFactor );
 
-		return normalize( vWorldPos - vSourcePos );
+		return SafeNormalize3( vWorldPos - vSourcePos, float3( 0.0f, 1.0f, 0.0f ) );
 	}
 
 	float3 CalculateSunDirection( float3 vWorldPos, float3 SunPos, float3 SecondSunPos, float3 MoonPos, float3 SecondMoonPos )
@@ -1016,7 +1022,7 @@ PixelShader =
 	float gradient_border_distance_to_alpha( float vDist, float vCamDist )
 	{
 		vDist = 1.0f - vDist;
-		vDist *= ( vCamDist - GB_THRESHOLD ) / ( GB_THRESHOLD2 );
+		vDist *= ( vCamDist - GB_THRESHOLD ) / max( abs( GB_THRESHOLD2 ), 1e-5f );
 		return 1.0f - saturate( vDist );
 	}
 
@@ -1437,10 +1443,11 @@ PixelShader =
 		vTileRepeat += 0.02;
 	#endif
 		
-		float vTexelsPerTile = vMipTexels / MAP_NUM_TILES;
+		float safeMipTexels = max( vMipTexels, 1.0f );
+		float vTexelsPerTile = max( safeMipTexels / MAP_NUM_TILES, 1.0f );
 
 		vTileRepeat *= ( vTexelsPerTile - 1.0f ) / vTexelsPerTile;
-		return float4( ( float2( IndexU, IndexV ) + vTileRepeat ) / MAP_NUM_TILES + 0.5f / vMipTexels, 0.0f, lod );
+		return float4( ( float2( IndexU, IndexV ) + vTileRepeat ) / MAP_NUM_TILES + 0.5f / safeMipTexels, 0.0f, lod );
 	}
 
 	float3 CalcWaterNormal( float2 uv, float vSpeed, in sampler2D NoiseSampler )
@@ -1457,14 +1464,14 @@ PixelShader =
 		float2 time4 = vSpeed * float2( -0.2f, 0.5f ) * 3.75f;
 		float2 uv4 = uv * 160.f;
 
-		float3 noiseNormal1 = normalize( tex2D( NoiseSampler, uv1 + time1 ).rbg - 0.5f );
-		float3 noiseNormal2 = normalize( tex2D( NoiseSampler, uv2 + time2 ).rbg - 0.5f );
-		float3 noiseNormal3 = normalize( ( tex2D( NoiseSampler, uv3 + time3 ).rbg - 0.5f ) * float3( 1, 4, 1 ) );
-		float3 noiseNormal4 = normalize( ( tex2D( NoiseSampler, uv4 + time4 ).rbg - 0.5f ) * float3( 1, 4, 1 ) );
+		float3 noiseNormal1 = SafeNormalize3( tex2D( NoiseSampler, uv1 + time1 ).rbg - 0.5f, float3( 0.0f, 1.0f, 0.0f ) );
+		float3 noiseNormal2 = SafeNormalize3( tex2D( NoiseSampler, uv2 + time2 ).rbg - 0.5f, float3( 0.0f, 1.0f, 0.0f ) );
+		float3 noiseNormal3 = SafeNormalize3( ( tex2D( NoiseSampler, uv3 + time3 ).rbg - 0.5f ) * float3( 1, 4, 1 ), float3( 0.0f, 1.0f, 0.0f ) );
+		float3 noiseNormal4 = SafeNormalize3( ( tex2D( NoiseSampler, uv4 + time4 ).rbg - 0.5f ) * float3( 1, 4, 1 ), float3( 0.0f, 1.0f, 0.0f ) );
 
 		float3 normalNoise = lerp( noiseNormal1 + noiseNormal2, noiseNormal3 + noiseNormal4, saturate( vCamPos.y / 500.0f ) );
 		//normalNoise = noiseNormal4;
-		return normalize( normalNoise );
+		return SafeNormalize3( normalNoise, float3( 0.0f, 1.0f, 0.0f ) );
 	}
 
 
@@ -1524,7 +1531,7 @@ PixelShader =
 
 		normal = float3( B.x, 1.0f, B.y );
 
-		float vMultiplier = 1.0f / sqrt( normal.x * normal.x + normal.y * normal.y + normal.z * normal.z );
+		float vMultiplier = rsqrt( max( dot( normal, normal ), 1e-12f ) );
 		normal *= vMultiplier;
 	}
 
